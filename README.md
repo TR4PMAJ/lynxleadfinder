@@ -63,15 +63,18 @@ The Overture Places theme does not contain OpenStreetMap data. Overture lists so
 
 Review those notices and Overture's current attribution/licensing documentation before redistributing the snapshot or building a commercial product on it.
 
-## Design brief and approval workflow
+## Design brief and website generator
 
-The Lead Finder includes a first-stage design brief workflow for prospects. Use **Design brief** from a prospect row to create an editable, category-informed concept covering visual direction, color direction, intended audience, proposed pages, primary call to action, functionality, research notes, and items to verify.
+Use **Design brief** from a prospect row to create an editable, category-informed concept covering visual direction, color direction, intended audience, proposed pages, primary call to action, functionality, research notes, and items to verify.
 
 - Save a brief as a draft while researching and refining the concept.
-- Approve the design direction internally before moving into website development.
-- The initial suggestions are category-based starting points, not verified facts about a business. Confirm services, audience, brand assets, and claims before using them.
-- Briefs are stored in the current browser's localStorage under `lynxDesignBriefs_v1`; they are not synced across devices or browsers.
-- This first stage creates a structured design brief, not a rendered mockup or a completed website. Website generation and visual mockup creation are later stages.
+- Select **Approve & Generate Website** to build a standalone responsive HTML website from the brief.
+- The generated site includes responsive navigation, a hero, service/content sections, contact section, page metadata, and a category/style-informed visual treatment.
+- Use **Preview website** to inspect the generated page, **Download website HTML** to save it, or copy the approved build brief.
+- The generator runs in the browser; it does not require a paid AI API or send prospect data to an external generation service.
+- Initial suggestions are category-based starting points, not verified facts. Confirm services, audience, brand assets, contact details, and claims before publishing. Add real approved photos and genuine reviews; the generator intentionally does not invent either.
+- Generated websites and briefs are stored in the current browser's localStorage under `lynxDesignBriefs_v1`; they are not synced across devices or browsers. Export/download completed HTML and keep backups.
+- This is a fast first-draft generator, not a fully autonomous client-ready publishing pipeline. It does not automatically connect domains, configure live forms or bookings, or deploy client websites.
 
 ## Website Opportunity Scanner and CRM
 
