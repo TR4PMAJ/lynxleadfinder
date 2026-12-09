@@ -60,12 +60,12 @@ function visibleBusinessItems(html, source) {
     if (skip.test(value)) continue;
     if ((/^h[2-4]$/.test(tag)||tag==="li"||tag==="dt") &&
         /\b(services?|repairs?|maintenance|installation|detailing|diagnostics|treatment|cut|color|colour|consultation|menu|package|cleaning|inspection|tune[- ]?up|brake|oil change|hair|nails|massage|training|class|membership)\b/i.test(value) &&
-        value.length < 100) {
+        !/(?:US\$|USD\s*|\$)\s?\d/i.test(value) && value.length < 100) {
       services.push({name:value,source,sourceType:"Visible business website text"});
     }
     const amount = value.match(/(?:US\$|USD\s*|\$)\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?(?:\s*(?:-|–|to)\s*(?:US\$|USD\s*|\$)?\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?)?/i);
     if (amount) {
-      const before = value.slice(0,amount.index).replace(/[|:–—-]+$/,"").trim();
+      const before = value.slice(0,amount.index).trim().replace(/[|:–—-]+\\s*$/,"").trim();
       const name = before.length >= 3 ? before.slice(-90) : "Published price";
       prices.push({name,price:amount[0].replace(/\s+/g," ").trim(),description:value,source,sourceType:"Visible business website text — confirm current price"});
     }
