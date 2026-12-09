@@ -348,7 +348,7 @@
     renderDesignStudio(brief);$("designStudio").scrollIntoView({behavior:"smooth",block:"start"});
   }
   async function autoBuildDemo(id){
-    const lead=leads.find(item=>String(item.id)===String(id));if(!lead)return;
+    const lead=leads.find(item=>String(item.id)===String(id))||savedLeads.find(item=>String(item.id)===String(id));if(!lead)return;
     activeDesignBriefId=String(id);
     let b=designBriefs.find(item=>String(item.id)===String(id));
     if(!b){b=createDesignBrief(lead);designBriefs.unshift(b);}
