@@ -527,6 +527,7 @@
           const next=(Number(b.redesignCount)||0)%directions.length;
           b.style=directions[next].style;b.palette=directions[next].palette;b.redesignCount=next+1;
           b.layoutVariant=((Number(b.layoutVariant)||1)%4)+1;
+          b.layoutVariant=((Number(b.layoutVariant)||1)%4)+1;
         }
         b.status="Website generated";buildWebsiteFromBrief(b);
       }else{b.status="Draft";}
