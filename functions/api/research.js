@@ -26,14 +26,14 @@ function walk(node, out, source) {
   if (!node || typeof node !== "object") return;
   if (Array.isArray(node)) { for (const item of node) walk(item,out,source); return; }
   const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"] || ""];
-  if (types.some(t => /^(Service|Product|Offer|MenuItem|LocalBusiness|AutomotiveBusiness|AutoRepair|Restaurant|BeautySalon|HairSalon|HealthClub)$/i.test(String(t).split("/").pop()))) {
-    const name = typeof node.name === "string" ? node.name.trim() : "";
-    const description = typeof node.description === "string" ? node.description.trim() : "";
-    const price = node.price ?? node.offers?.price ?? node.offers?.lowPrice ?? node.priceSpecification?.price;
-    const currency = node.priceCurrency ?? node.offers?.priceCurrency ?? node.priceSpecification?.priceCurrency ?? "";
-    const priceText = price != null && String(price).trim() ? String(price).trim() + (currency ? " " + currency : "") : "";
-    if (name || priceText) out.push({ name, description, price: priceText, source, schemaType: types.join(", ") });
-  }
+  const names = types.map(t => String(t).split("/").pop());
+  const isService = names.some(t => /^(Service|Product|MenuItem)$/i.test(t));
+  const name = typeof node.name === "string" ? node.name.trim() : "";
+  const description = typeof node.description === "string" ? node.description.trim() : "";
+  const price = node.price ?? node.offers?.price ?? node.offers?.lowPrice ?? node.priceSpecification?.price;
+  const currency = node.priceCurrency ?? node.offers?.priceCurrency ?? node.priceSpecification?.priceCurrency ?? "";
+  const priceText = price != null && String(price).trim() ? String(price).trim() + (currency ? " " + currency : "") : "";
+  if ((isService && name) || priceText) out.push({ name, description, price:priceText, source, schemaType:names.join(", "), isService });
   for (const value of Object.values(node)) walk(value,out,source);
 }
 function structuredData(html, source) {
@@ -51,16 +51,19 @@ function visibleBusinessItems(html, source) {
   let match;
   while ((match = re.exec(html)) && blocks.length < 350) {
     const value = clean(match[2]);
-    if (value.length >= 4 && value.length <= 220) blocks.push(value);
+    if (value.length >= 4 && value.length <= 220) blocks.push({tag:match[1].toLowerCase(),value});
   }
   const services = [], prices = [];
   const skip = /^(home|about|contact|services?|pricing|menu|gallery|reviews?|book now|learn more|read more|view all|opening hours|our story)$/i;
-  for (const value of blocks) {
+  for (const block of blocks) {
+    const {tag,value}=block;
     if (skip.test(value)) continue;
-    if (/\b(services?|repairs?|maintenance|installation|detailing|diagnostics|treatment|cut|color|colour|consultation|menu|package|cleaning|inspection|tune[- ]?up|brake|oil change|hair|nails|massage|training|class|membership)\b/i.test(value) && value.length < 120) {
+    if ((/^h[2-4]$/.test(tag)||tag==="li"||tag==="dt") &&
+        /\b(services?|repairs?|maintenance|installation|detailing|diagnostics|treatment|cut|color|colour|consultation|menu|package|cleaning|inspection|tune[- ]?up|brake|oil change|hair|nails|massage|training|class|membership)\b/i.test(value) &&
+        value.length < 100) {
       services.push({name:value,source,sourceType:"Visible business website text"});
     }
-    const amount = value.match(/(?:US\$|USD\s*|\$)\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?/i);
+    const amount = value.match(/(?:US\$|USD\s*|\$)\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?(?:\s*(?:-|–|to)\s*(?:US\$|USD\s*|\$)?\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?)?/i);
     if (amount) {
       const before = value.slice(0,amount.index).replace(/[|:–—-]+$/,"").trim();
       const name = before.length >= 3 ? before.slice(-90) : "Published price";
@@ -120,12 +123,9 @@ export async function onRequestGet({request}) {
   const home = await fetchPage(target);
   if (!home) return json({error:"Could not read the business website. It may block automated access or be temporarily unavailable.",website:target.href},502);
   const pages = [{url:target,html:home}];
-  const links = sameOriginLinks(home,target);
-  for (const link of links) {
-    if (pages.length >= 5) break;
-    const html = await fetchPage(link);
-    if (html) pages.push({url:link,html});
-  }
+  const links = sameOriginLinks(home,target).slice(0,4);
+  const linkedPages = await Promise.all(links.map(async link => ({url:link,html:await fetchPage(link)})));
+  for (const page of linkedPages) if (page.html) pages.push(page);
   const records = [];
   const pageSummaries = [];
   const visibleServices = [];
@@ -145,7 +145,7 @@ export async function onRequestGet({request}) {
     const key = [item.name,item.price,item.source].join("|").toLowerCase();
     if (!deduped.some(x => [x.name,x.price,x.source].join("|").toLowerCase() === key)) deduped.push(item);
   }
-  const serviceItems = [...deduped.filter(x => x.name && !x.price), ...visibleServices];
+  const serviceItems = [...deduped.filter(x => x.isService && x.name), ...visibleServices];
   const pricingItems = [...deduped.filter(x => x.price), ...visiblePrices];
   const contact = contactDetails(pages);
   const textEvidence = pageSummaries.filter(p => /(\$\s?\d|\d+\s?(usd|dollars)|starting at|from \$|price list|pricing)/i.test(p.text))
