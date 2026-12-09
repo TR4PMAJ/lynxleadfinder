@@ -365,8 +365,10 @@
         const found=(data.services||[]).map(x=>x.name).filter(Boolean);
         if(found.length)b.features=found.join(", ");
         const notes=[];
+        if(data.homeHeading)notes.push("Homepage headline: "+data.homeHeading);
+        if(data.homeDescription)notes.push("Homepage description: "+data.homeDescription);
         if(found.length)notes.push("Services listed on official website: "+found.join("; "));
-        if((data.pricing||[]).length)notes.push("Structured prices: "+data.pricing.map(x=>[x.name,x.price].filter(Boolean).join(" — ")).join("; "));
+        if((data.pricing||[]).length)notes.push("Prices published on official website (confirm current): "+data.pricing.map(x=>[x.name,x.price].filter(Boolean).join(" — ")).join("; "));
         if((data.pricingTextEvidence||[]).length)notes.push("Pricing text to review: "+data.pricingTextEvidence.map(x=>x.excerpt).join("; "));
         if(data.hoursSnippet)notes.push("Hours snippet: "+data.hoursSnippet);
         if(data.emails?.length)notes.push("Published email(s): "+data.emails.join(", "));
@@ -456,8 +458,12 @@
     const researchedPricing=(b.researchData?.pricing||[]).filter(x=>x.price);
     const pricingMarkup=researchedPricing.length?'<div class="verified-pricing"><span class="eyebrow">PUBLISHED PRICING · SOURCE-LINKED</span><div class="pricing-list">'+researchedPricing.slice(0,8).map(x=>'<div class="pricing-row"><strong>'+esc(x.name||"Published offer")+'</strong><span>'+esc(x.price)+'</span><a href="'+esc(x.source)+'" target="_blank" rel="noopener">Source ↗</a></div>').join("")+'</div></div>':'';
     const cards=items.map((item,i)=>{const research=serviceResearch.find(x=>x.name===item);const detail=research?.description||(research?"Service listed on the business's official website. Contact them to confirm details.":"Contact the business to confirm availability and service details.");const price=(b.researchData?.pricing||[]).filter(x=>x.name===item).map(x=>x.price).filter(Boolean).join(" · ");return '<article class="service-card"><div class="service-photo" style="background-image:url(\''+photo(photos[i%3],800)+'\')"></div><div class="service-copy"><span class="eyebrow">0'+(i+1)+' / '+esc(kind==="food"?"THE MENU":"WHAT WE DO")+'</span><h3>'+esc(item)+'</h3><p>'+esc(detail)+(price?' <strong class="service-price">'+esc(price)+'</strong>':'')+'</p><a href="#contact" class="text-link">Enquire now <span>↗</span></a></div></article>';}).join("");
-    const headline=kind==="auto"?"Repairs that keep you moving.":kind==="food"?"Make room for something delicious.":kind==="beauty"?"Feel good in your own style.":kind==="home"?"Your home, in capable hands.":kind==="fitness"?"Make your next move count.":"Good service starts with the details.";
-    const sub=kind==="auto"?"From everyday vehicles to ATVs, explore repair and maintenance options built around getting you back on the road or trail.":kind==="food"?"Discover the menu, plan your visit and find the details you need before you arrive.":kind==="beauty"?"Explore services, find your next appointment and make time for a little care.":kind==="home"?"Explore practical solutions for repairs, improvements and the everyday needs of your property.":kind==="fitness"?"Explore coaching and training options designed to help you build strength and consistency.":"Explore the services, experience and details that make this business worth getting to know.";
+    const defaultHeadline=kind==="auto"?"Repairs that keep you moving.":kind==="food"?"Make room for something delicious.":kind==="beauty"?"Feel good in your own style.":kind==="home"?"Your home, in capable hands.":kind==="fitness"?"Make your next move count.":"Good service starts with the details.";
+    const defaultSub=kind==="auto"?"From everyday vehicles to ATVs, explore repair and maintenance options built around getting you back on the road or trail.":kind==="food"?"Discover the menu, plan your visit and find the details you need before you arrive.":kind==="beauty"?"Explore services, find your next appointment and make time for a little care.":kind==="home"?"Explore practical solutions for repairs, improvements and the everyday needs of your property.":kind==="fitness"?"Explore coaching and training options designed to help you build strength and consistency.":"Explore the services, experience and details that make this business worth getting to know.";
+    const sourcedHeadline=String(b.researchData?.homeHeading||"").trim();
+    const sourcedDescription=String(b.researchData?.homeDescription||"").trim();
+    const headline=sourcedHeadline.length>=8&&sourcedHeadline.length<=100&&!/^(welcome|home|about us|contact us|services)$/i.test(sourcedHeadline)&&sourcedHeadline.toLowerCase()!==name.toLowerCase()?sourcedHeadline:defaultHeadline;
+    const sub=sourcedDescription.length>=30&&sourcedDescription.length<=260?sourcedDescription:defaultSub;
     const heroPosition=kind==="food"?"center":kind==="beauty"?"center 35%":"center";
     const sections=uniquePages.map((page,i)=>{
       const id=slug(page);
@@ -508,8 +514,10 @@
         const found=(data.services||[]).map(x=>x.name);
         if(found.length)b.features=found.join(", ");
         const summary=[];
+        if(data.homeHeading)summary.push("Homepage headline: "+data.homeHeading);
+        if(data.homeDescription)summary.push("Homepage description: "+data.homeDescription);
         if(found.length)summary.push("Services found on official website: "+found.join("; "));
-        if((data.pricing||[]).length)summary.push("Published prices: "+data.pricing.map(x=>[x.name,x.price].filter(Boolean).join(" — ")).join("; "));
+        if((data.pricing||[]).length)summary.push("Prices published on official website (confirm current): "+data.pricing.map(x=>[x.name,x.price].filter(Boolean).join(" — ")).join("; "));
         if((data.pricingTextEvidence||[]).length)summary.push("Pricing page excerpts to review: "+data.pricingTextEvidence.map(x=>x.excerpt).join("; "));
         if(data.hoursSnippet)summary.push("Hours text found: "+data.hoursSnippet);
         b.researchNotes=summary.join("\n")||"No machine-readable services or pricing were found on the official website. Review the linked pages manually.";
