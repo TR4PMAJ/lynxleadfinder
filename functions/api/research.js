@@ -45,6 +45,42 @@ function structuredData(html, source) {
   }
   return found;
 }
+function visibleBusinessItems(html, source) {
+  const blocks = [];
+  const re = /<(li|tr|p|h[2-4]|dt)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+  let match;
+  while ((match = re.exec(html)) && blocks.length < 350) {
+    const value = clean(match[2]);
+    if (value.length >= 4 && value.length <= 220) blocks.push(value);
+  }
+  const services = [], prices = [];
+  const skip = /^(home|about|contact|services?|pricing|menu|gallery|reviews?|book now|learn more|read more|view all|opening hours|our story)$/i;
+  for (const value of blocks) {
+    if (skip.test(value)) continue;
+    if (/\b(services?|repairs?|maintenance|installation|detailing|diagnostics|treatment|cut|color|colour|consultation|menu|package|cleaning|inspection|tune[- ]?up|brake|oil change|hair|nails|massage|training|class|membership)\b/i.test(value) && value.length < 120) {
+      services.push({name:value,source,sourceType:"Visible business website text"});
+    }
+    const amount = value.match(/(?:US\$|USD\s*|\$)\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?/i);
+    if (amount) {
+      const before = value.slice(0,amount.index).replace(/[|:–—-]+$/,"").trim();
+      const name = before.length >= 3 ? before.slice(-90) : "Published price";
+      prices.push({name,price:amount[0].replace(/\s+/g," ").trim(),description:value,source,sourceType:"Visible business website text — confirm current price"});
+    }
+  }
+  return {services,prices};
+}
+function contactDetails(pages) {
+  const emails = new Set(), phones = new Set();
+  for (const page of pages) {
+    for (const m of page.html.matchAll(/(?:mailto:)([^"'?\s]+)/gi)) {
+      try { const e = decodeURIComponent(m[1]).trim().toLowerCase(); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) emails.add(e); } catch {}
+    }
+    for (const m of page.html.matchAll(/(?:tel:)([^"'?\s]+)/gi)) {
+      try { const p = decodeURIComponent(m[1]).trim(); if (p.length >= 7 && p.length <= 25) phones.add(p); } catch {}
+    }
+  }
+  return {emails:[...emails].slice(0,5),phones:[...phones].slice(0,5)};
+}
 function sameOriginLinks(html, base) {
   const links = [];
   const re = /<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -92,9 +128,14 @@ export async function onRequestGet({request}) {
   }
   const records = [];
   const pageSummaries = [];
+  const visibleServices = [];
+  const visiblePrices = [];
   for (const page of pages) {
     const source = page.url.href;
     records.push(...structuredData(page.html,source));
+    const visible = visibleBusinessItems(page.html,source);
+    visibleServices.push(...visible.services);
+    visiblePrices.push(...visible.prices);
     const text = clean(page.html);
     const title = (page.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1] || "";
     pageSummaries.push({url:source,title:clean(title).slice(0,140),text:text.slice(0,4500)});
@@ -104,8 +145,9 @@ export async function onRequestGet({request}) {
     const key = [item.name,item.price,item.source].join("|").toLowerCase();
     if (!deduped.some(x => [x.name,x.price,x.source].join("|").toLowerCase() === key)) deduped.push(item);
   }
-  const serviceItems = deduped.filter(x => x.name && !x.price);
-  const pricingItems = deduped.filter(x => x.price);
+  const serviceItems = [...deduped.filter(x => x.name && !x.price), ...visibleServices];
+  const pricingItems = [...deduped.filter(x => x.price), ...visiblePrices];
+  const contact = contactDetails(pages);
   const textEvidence = pageSummaries.filter(p => /(\$\s?\d|\d+\s?(usd|dollars)|starting at|from \$|price list|pricing)/i.test(p.text))
     .map(p => ({url:p.url,title:p.title,excerpt:(p.text.match(/.{0,90}(?:\$\s?\d[\d,.]*|starting at|from \$|price list|pricing).{0,130}/i)||[])[0] || ""}));
   const services = [...new Set(serviceItems.map(x=>x.name).filter(Boolean))].slice(0,20);
@@ -113,8 +155,9 @@ export async function onRequestGet({request}) {
   return json({
     website:target.href, researchedAt:new Date().toISOString(),
     services:services.map(name=>({name,source:serviceItems.find(x=>x.name===name)?.source||target.href})),
-    pricing:pricingItems.slice(0,30),
+    pricing:pricingItems.slice(0,40),
     pricingTextEvidence:textEvidence.slice(0,8),
+    emails:contact.emails,phones:contact.phones,
     businessName:(home.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1] ? clean((home.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]).slice(0,140) : "",
     hoursSnippet:hoursMatch ? hoursMatch[0] : "",
     pages:pageSummaries.map(p=>({url:p.url,title:p.title})),
