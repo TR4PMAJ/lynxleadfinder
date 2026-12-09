@@ -119,17 +119,36 @@ function sameOriginLinks(html, base) {
 }
 async function fetchPage(url) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 9000);
   try {
-    const res = await fetch(url.href,{redirect:"manual",signal:controller.signal,headers:{
-      "accept":"text/html,application/xhtml+xml;q=0.9",
-      "user-agent":"LynxCoBusinessResearch/1.0"
-    }});
-    if (!res.ok || res.status >= 300) return null;
-    const type = res.headers.get("content-type") || "";
-    if (!/text\/html|application\/xhtml\+xml/i.test(type)) return null;
-    const html = (await res.text()).slice(0,1200000);
-    return html;
+    let current = new URL(url.href);
+    const baseHost = current.hostname.toLowerCase().replace(/^www\./,"");
+    for (let hop=0; hop<4; hop++) {
+      const res = await fetch(current.href,{redirect:"manual",signal:controller.signal,headers:{
+        "accept":"text/html,application/xhtml+xml;q=0.9",
+        "user-agent":"LynxCoBusinessResearch/1.0"
+      }});
+      if ([301,302,303,307,308].includes(res.status)) {
+        const location = res.headers.get("location");
+        if (!location) return null;
+        let next;
+        try { next = new URL(location,current); } catch { return null; }
+        const nextHost = next.hostname.toLowerCase().replace(/^www\./,"");
+        if (!["http:","https:"].includes(next.protocol) || next.username || next.password || next.port ||
+            nextHost !== baseHost || next.hostname === "localhost" || next.hostname.endsWith(".local") ||
+            /^(\d{1,3}\.){3}\d{1,3}$/.test(next.hostname) || next.hostname.includes(":")) return null;
+        current = next;
+        continue;
+      }
+      if (!res.ok) return null;
+      const type = res.headers.get("content-type") || "";
+      if (!/text\/html|application\/xhtml\+xml/i.test(type)) return null;
+      const declared = Number(res.headers.get("content-length")||0);
+      if (declared > 1200000) return null;
+      const html = (await res.text()).slice(0,1200000);
+      return html;
+    }
+    return null;
   } catch { return null; }
   finally { clearTimeout(timer); }
 }
