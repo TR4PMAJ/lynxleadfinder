@@ -33,7 +33,7 @@ function walk(node, out, source) {
   const price = node.price ?? node.offers?.price ?? node.offers?.lowPrice ?? node.priceSpecification?.price;
   const currency = node.priceCurrency ?? node.offers?.priceCurrency ?? node.priceSpecification?.priceCurrency ?? "";
   const priceText = price != null && String(price).trim() ? String(price).trim() + (currency ? " " + currency : "") : "";
-  if ((isService && name) || priceText) out.push({ name, description, price:priceText, source, schemaType:names.join(", "), isService });
+  if ((isService && name) || (priceText && name)) out.push({ name, description, price:priceText, source, schemaType:names.join(", "), isService });
   for (const value of Object.values(node)) walk(value,out,source);
 }
 function structuredData(html, source) {
