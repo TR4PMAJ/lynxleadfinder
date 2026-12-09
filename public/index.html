@@ -354,7 +354,7 @@
     if(!b){b=createDesignBrief(lead);designBriefs.unshift(b);}
     const isRebuild=Boolean(b.generatedHtml);
     if(isRebuild){b.layoutVariant=((Number(b.layoutVariant)||1)%4)+1;const looks=[["Bold, energetic, high-contrast","Black, white, electric blue"],["Distinctive, polished, editorial","Warm ivory, charcoal, deep red"],["Minimal, calm, highly legible","Clean white, slate, forest green"],["Trustworthy, clear, established","Navy, white, brass"]];const direction=looks[(Number(b.redesignCount)||0)%looks.length];b.style=direction[0];b.palette=direction[1];b.redesignCount=(Number(b.redesignCount)||0)+1;}
-    b.phone=lead.phone||b.phone||"";b.website=lead.websiteUri||b.website||"";
+    b.phone=lead.phone||b.phone||"";b.website=b.website||lead.websiteUri||"";
     const panel=$("designStudio");panel.className="studio-panel show";panel.innerHTML='<div class="studio-head"><div><div class="section-kicker">AUTOMATED BUILD</div><h3>Building '+escapeHtml(b.businessName)+'</h3><p>Researching the official website, preparing the content and generating a client-ready concept.</p></div><span class="studio-status">Working…</span></div><div class="studio-note" id="autoBuildStatus">Checking official business information…</div>';
     panel.scrollIntoView({behavior:"smooth",block:"start"});
     try{
