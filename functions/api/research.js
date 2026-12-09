@@ -65,7 +65,7 @@ function visibleBusinessItems(html, source) {
     }
     const amount = value.match(/(?:US\$|USD\s*|\$)\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?(?:\s*(?:-|–|to)\s*(?:US\$|USD\s*|\$)?\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?)?/i);
     if (amount) {
-      const before = value.slice(0,amount.index).trim().replace(/[|:–—-]+\\s*$/,"").trim();
+      const before = value.slice(0,amount.index).trim().replace(/[|:–—-]+\s*$/,"").trim();
       const name = before.length >= 3 ? before.slice(-90) : "Published price";
       prices.push({name,price:amount[0].replace(/\s+/g," ").trim(),description:value,source,sourceType:"Visible business website text — confirm current price"});
     }
