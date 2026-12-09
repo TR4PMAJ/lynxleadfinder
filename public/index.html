@@ -136,6 +136,24 @@
   .crm-table select,.crm-table input,.crm-table textarea{max-width:170px;width:100%;border:1px solid #343a3d;border-radius:7px;background:#111415;color:#eee;padding:7px;font:inherit;font-size:11px}
   .crm-table textarea{min-width:150px;min-height:45px;resize:vertical}
   .crm-remove{border:1px solid #633b3b;background:rgba(150,45,45,.12);color:#ffaaaa;padding:6px 8px;font-size:10px}
+
+  .studio-panel{display:none;margin-top:16px;padding:20px;border:1px solid #6b5a1c;border-radius:14px;background:linear-gradient(145deg,rgba(244,196,48,.075),rgba(15,17,18,.98))}
+  .studio-panel.show{display:block}.studio-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+  .studio-head h3{margin:0;font-size:19px;letter-spacing:-.03em}.studio-head p{margin:5px 0 0;color:#a0a69f;font-size:11px}
+  .studio-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:15px}
+  .studio-form,.studio-preview{padding:15px;border:1px solid #343a3d;border-radius:11px;background:#101314}
+  .studio-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.studio-field{min-width:0}.studio-field.full{grid-column:1/-1}
+  .studio-field label{display:block;margin:0 0 6px;color:#bdc0bb;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .studio-field input,.studio-field select,.studio-field textarea{width:100%;border:1px solid #343a3d;border-radius:8px;background:#0b0d0e;color:#f4f3ee;padding:10px 11px;font:inherit;font-size:12px;outline:none}
+  .studio-field textarea{min-height:76px;resize:vertical;line-height:1.55}
+  .studio-field input:focus,.studio-field select:focus,.studio-field textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(244,196,48,.1)}
+  .studio-preview h4{margin:0 0 5px;font-size:15px}.studio-preview .studio-kicker{color:var(--yellow);font-size:9px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+  .studio-preview p{color:#b6bcb5;font-size:11px;line-height:1.65}.studio-swatch{display:inline-block;width:13px;height:13px;border:1px solid rgba(255,255,255,.25);border-radius:4px;vertical-align:-2px;margin-right:5px;background:#f4c430}
+  .studio-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .studio-status{display:inline-flex;padding:5px 9px;border:1px solid #66551c;border-radius:99px;color:#f4d66c;background:rgba(244,196,48,.08);font-size:9px;font-weight:800}
+  .studio-status.approved{border-color:#31523a;background:rgba(74,130,83,.12);color:#a6d5ae}.studio-note{margin-top:12px;color:#8e9690;font-size:10px;line-height:1.6}
+  @media(max-width:760px){.studio-grid{grid-template-columns:1fr}}
+  @media(max-width:520px){.studio-form-grid{grid-template-columns:1fr}.studio-field.full{grid-column:auto}.studio-panel{padding:14px}.studio-head{flex-direction:column}}
   @media(max-width:650px){.audit-grid{grid-template-columns:repeat(2,1fr)}.audit-head{flex-direction:column}}
 
   @media(max-width:900px){.formgrid{grid-template-columns:1fr 1fr}.formgrid #searchBtn{width:100%}.hero-grid{align-items:flex-start}.hero-note{flex-basis:190px}}
@@ -248,6 +266,7 @@
         </table>
       </div>
       <div id="auditPanel" class="audit-panel" aria-live="polite"></div>
+      <section id="designStudio" class="studio-panel" aria-live="polite"></section>
       <div class="data-disclaimer">Business details are sourced from Overture Maps Places. Missing website or phone details do not prove the business has none; check each prospect before contacting them.</div>
     </section>
 
@@ -289,6 +308,9 @@
   let activeFilter = "all";
   const CRM_KEY = "lynxLeadFinderCRM_v1";
   const REJECTED_KEY = "lynxLeadFinderRejected_v1";
+  const DESIGN_BRIEF_KEY = "lynxDesignBriefs_v1";
+  let designBriefs = loadDesignBriefs();
+  let activeDesignBriefId = null;
   let rejectedLeads = loadRejectedLeads();
   const crmStatuses = ["New", "Audited", "Contacted", "Interested", "Proposal sent", "Won", "Lost", "Not a fit"];
   let savedLeads = loadSavedLeads();
@@ -302,6 +324,52 @@
     }catch{return [];}
   }
   function loadRejectedLeads(){try{const parsed=JSON.parse(localStorage.getItem(REJECTED_KEY)||"[]");return Array.isArray(parsed)?parsed:[];}catch{return [];}}
+
+  function loadDesignBriefs(){try{const parsed=JSON.parse(localStorage.getItem(DESIGN_BRIEF_KEY)||"[]");return Array.isArray(parsed)?parsed:[];}catch{return [];}}
+  function persistDesignBriefs(){try{localStorage.setItem(DESIGN_BRIEF_KEY,JSON.stringify(designBriefs));}catch{showMessage("Could not save design briefs in this browser. Copy the brief before leaving.","error");}}
+  function designProfile(lead){
+    const text=normalizeText((lead.type||"")+" "+(lead.name||""));
+    if(/detail|car wash|auto repair|mechanic|towing|tire|body shop/.test(text))return{industry:"Automotive services",style:"Premium, confident, performance-focused",palette:"Charcoal, warm white, electric yellow",pages:"Home, Services, Gallery, About, Contact",cta:"Request a quote",features:"Service cards, before-and-after gallery, quote request form, click-to-call"};
+    if(/barber|salon|beauty|nail|spa/.test(text))return{industry:"Personal care and appointments",style:"Distinctive, polished, editorial",palette:"Deep charcoal, cream, muted brass",pages:"Home, Services, Pricing, Gallery, Book, Contact",cta:"Book an appointment",features:"Service menu, pricing, team profiles, booking link, click-to-call"};
+    if(/restaurant|cafe|coffee|bakery|food/.test(text))return{industry:"Food and hospitality",style:"Warm, appetite-led, welcoming",palette:"Warm cream, espresso, one signature accent",pages:"Home, Menu, About, Gallery, Location, Contact",cta:"View menu / Order now",features:"Menu highlights, food photography, hours and location, order or reservation link"};
+    if(/plumb|electric|landscap|lawn|contract|clean|roof|hvac|pest/.test(text))return{industry:"Home and professional services",style:"Trustworthy, clear, established",palette:"Navy, white, confident blue",pages:"Home, Services, Service Area, About, Reviews, Contact",cta:"Get a free estimate",features:"Service-area details, trust signals, quote form, click-to-call"};
+    return{industry:lead.type||"Local business",style:"Modern, distinctive, customer-focused",palette:"A restrained neutral base with one recognizable brand accent",pages:"Home, Services, About, Work / Gallery, Contact",cta:"Contact the business",features:"Clear service overview, proof of work, strong contact path, mobile-first navigation"};
+  }
+  function createDesignBrief(lead){
+    const p=designProfile(lead);
+    return{id:String(lead.id),businessName:lead.name||"",industry:p.industry,location:lead.address||"",website:lead.websiteUri||"",style:p.style,palette:p.palette,audience:"Research needed — confirm the business's ideal customer",pages:p.pages,cta:p.cta,features:p.features,verifiedNotes:"Confirm services, service area, brand assets, hours, and preferred contact method with the business. Do not publish unverified claims or sample reviews.",researchNotes:"",status:"Draft",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  }
+  function openDesignStudio(id){
+    const lead=leads.find(item=>String(item.id)===String(id));if(!lead)return;
+    activeDesignBriefId=String(id);
+    let brief=designBriefs.find(item=>String(item.id)===String(id));
+    if(!brief){brief=createDesignBrief(lead);designBriefs.unshift(brief);persistDesignBriefs();}
+    renderDesignStudio(brief);$("designStudio").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function renderDesignStudio(b){
+    const panel=$("designStudio"),approved=b.status==="Approved for build";panel.className="studio-panel show";
+    panel.innerHTML='<div class="studio-head"><div><div class="section-kicker">03 / DESIGN DIRECTION</div><h3>Design brief · '+escapeHtml(b.businessName)+'</h3><p>Shape the concept and verify the facts before any website code is written.</p></div><span class="studio-status '+(approved?"approved":"")+'">'+(approved?"Approved for build":"Draft — needs review")+'</span></div>'+
+    '<div class="studio-grid"><div class="studio-form"><div class="studio-form-grid">'+
+    '<div class="studio-field"><label for="briefName">Business name</label><input id="briefName" value="'+escapeHtml(b.businessName)+'"></div>'+
+    '<div class="studio-field"><label for="briefIndustry">Industry / business type</label><input id="briefIndustry" value="'+escapeHtml(b.industry)+'"></div>'+
+    '<div class="studio-field full"><label for="briefAudience">Ideal customer</label><input id="briefAudience" value="'+escapeHtml(b.audience)+'"></div>'+
+    '<div class="studio-field"><label for="briefStyle">Visual direction</label><select id="briefStyle">'+["Premium, confident, performance-focused","Distinctive, polished, editorial","Warm, appetite-led, welcoming","Trustworthy, clear, established","Modern, distinctive, customer-focused","Minimal, calm, highly legible","Bold, energetic, high-contrast"].map(v=>'<option '+(b.style===v?'selected':'')+'>'+escapeHtml(v)+'</option>').join("")+'</select></div>'+
+    '<div class="studio-field"><label for="briefPalette">Color direction</label><input id="briefPalette" value="'+escapeHtml(b.palette)+'"></div>'+
+    '<div class="studio-field full"><label for="briefPages">Proposed pages (comma-separated)</label><input id="briefPages" value="'+escapeHtml(b.pages)+'"></div>'+
+    '<div class="studio-field"><label for="briefCta">Primary action</label><input id="briefCta" value="'+escapeHtml(b.cta)+'"></div>'+
+    '<div class="studio-field"><label for="briefFeatures">Key functionality</label><textarea id="briefFeatures">'+escapeHtml(b.features)+'</textarea></div>'+
+    '<div class="studio-field full"><label for="briefResearch">Research notes / confirmed services / brand assets</label><textarea id="briefResearch" placeholder="Add facts confirmed from the business or its official materials…">'+escapeHtml(b.researchNotes)+'</textarea></div>'+
+    '<div class="studio-field full"><label for="briefVerify">Open questions and items to verify</label><textarea id="briefVerify">'+escapeHtml(b.verifiedNotes)+'</textarea></div>'+
+    '</div><div class="studio-actions"><button class="mini" type="button" data-studio-action="save">Save draft</button><button class="mini saved" type="button" data-studio-action="approve">Approve direction for build</button><button class="secondary" type="button" data-studio-action="close">Close</button></div><p class="studio-note">Approval is your internal design approval. It does not mean the business owner has approved a website or its content.</p></div>'+
+    '<aside class="studio-preview"><div class="studio-kicker">CONCEPT SNAPSHOT</div><h4>'+escapeHtml(b.businessName)+'</h4><p>'+escapeHtml(b.industry)+' · '+escapeHtml(b.location||"Location to confirm")+'</p><p><strong>Visual feel</strong><br>'+escapeHtml(b.style)+'</p><p><strong>Palette</strong><br><span class="studio-swatch"></span>'+escapeHtml(b.palette)+'</p><p><strong>Site structure</strong><br>'+escapeHtml(b.pages)+'</p><p><strong>Primary action</strong><br>'+escapeHtml(b.cta)+'</p><p><strong>Functionality</strong><br>'+escapeHtml(b.features)+'</p><p><strong>Research notes</strong><br>'+escapeHtml(b.researchNotes||"No verified research notes added yet.")+'</p></aside></div>';
+    panel.querySelectorAll("[data-studio-action]").forEach(btn=>btn.addEventListener("click",()=>handleDesignStudioAction(btn.dataset.studioAction)));
+  }
+  function handleDesignStudioAction(action){
+    const panel=$("designStudio");if(action==="close"){panel.className="studio-panel";activeDesignBriefId=null;return;}
+    const b=designBriefs.find(item=>String(item.id)===String(activeDesignBriefId));if(!b)return;
+    b.businessName=$("briefName").value.trim();b.industry=$("briefIndustry").value.trim();b.audience=$("briefAudience").value.trim();b.style=$("briefStyle").value;b.palette=$("briefPalette").value.trim();b.pages=$("briefPages").value.trim();b.cta=$("briefCta").value.trim();b.features=$("briefFeatures").value.trim();b.researchNotes=$("briefResearch").value.trim();b.verifiedNotes=$("briefVerify").value.trim();b.status=action==="approve"?"Approved for build":"Draft";b.updatedAt=new Date().toISOString();
+    persistDesignBriefs();renderDesignStudio(b);showMessage(action==="approve"?"Design direction approved internally. This prospect is ready for the build stage.":"Design brief saved as a draft.","show");
+  }
   function persistRejected(){try{localStorage.setItem(REJECTED_KEY,JSON.stringify(rejectedLeads));renderRejected();}catch{showMessage("Could not save the do-not-contact list in this browser.","error");}}
   function rejectLead(id){
     const lead=leads.find(item=>String(item.id)===String(id));if(!lead)return;
@@ -337,7 +405,7 @@
     $("results").innerHTML=visible.length?visible.map(x=>{
       const saved=savedLeads.some(item=>item.id===x.id);
       const signal=!x.websiteUri?"High opportunity · no website":!x.audit?"Audit needed":x.audit.opportunity.score>=30?"High · improvements found":x.audit.opportunity.score>=15?"Medium · review suggested":"Low · few flags found";
-      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions">'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
+      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions"><button class="mini" type="button" data-action="design" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id))?"Open brief":"Design brief")+'</button>'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
     }).join(""):'<tr><td colspan="6" class="empty">No businesses match this filter.</td></tr>';
   }
 
@@ -589,7 +657,7 @@
       btn.disabled=false;btn.textContent="Search leads ↗";
     }
   });
-  $("results").addEventListener("click",e=>{const btn=e.target.closest("button[data-action]");if(!btn)return;const id=btn.dataset.id;if(btn.dataset.action==="audit")runWebsiteAudit(id);if(btn.dataset.action==="save")saveLeadToCRM(id);if(btn.dataset.action==="reject"&&confirm("Mark "+(leads.find(x=>String(x.id)===String(id))?.name||"this business")+" as not interested? It will be hidden from future searches on this browser."))rejectLead(id);});
+  $("results").addEventListener("click",e=>{const btn=e.target.closest("button[data-action]");if(!btn)return;const id=btn.dataset.id;if(btn.dataset.action==="design")openDesignStudio(id);if(btn.dataset.action==="audit")runWebsiteAudit(id);if(btn.dataset.action==="save")saveLeadToCRM(id);if(btn.dataset.action==="reject"&&confirm("Mark "+(leads.find(x=>String(x.id)===String(id))?.name||"this business")+" as not interested? It will be hidden from future searches on this browser."))rejectLead(id);});
   $("rejectedResults").addEventListener("click",e=>{const btn=e.target.closest('button[data-action="restore-rejected"]');if(btn)restoreRejected(btn.dataset.id);});
   $("exportRejectedBtn").addEventListener("click",()=>csvDownload(rejectedLeads,"lynx-do-not-contact.csv"));
   document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()}));
