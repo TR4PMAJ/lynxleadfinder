@@ -219,7 +219,7 @@
       <div id="message" class="message" role="status" aria-live="polite"></div>
       <div class="search-footnote">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-        Searches use locally hosted Pennsylvania and New Jersey data. “No website listed” means no website is recorded in the snapshot, so verify independently before outreach.
+        Searches use locally hosted Pennsylvania and New Jersey data. “No URL recorded” means no website is recorded in the snapshot, so verify independently before outreach.
       </div>
     </section>
 
@@ -230,7 +230,7 @@
         <span class="stat-desc">Matching the selected category</span>
       </div>
       <div class="stat">
-        <div class="stat-top"><span>NO WEBSITE LISTED</span><span class="stat-index">02</span></div>
+        <div class="stat-top"><span>NO URL RECORDED</span><span class="stat-index">02</span></div>
         <strong id="noSite" class="accent">0</strong>
         <span class="stat-desc">Potential website opportunities</span>
       </div>
@@ -255,10 +255,10 @@
       <div class="results-tools">
         <div class="filters" aria-label="Filter prospects">
           <button class="chip active" data-filter="all" type="button">All businesses</button>
-          <button class="chip" data-filter="missing" type="button">No website listed</button>
+          <button class="chip" data-filter="missing" type="button">No URL recorded</button>
           <button class="chip" data-filter="website" type="button">Website listed</button>
         </div>
-        <span class="results-hint">Prioritizing businesses without a recorded website</span>
+        <span class="results-hint">Prioritizing businesses without a website URL in the data</span>
       </div>
       <div class="tablewrap">
         <table>
@@ -572,8 +572,8 @@
     const visible=leads.filter(x=>!rejectedLeads.some(r=>String(r.id)===String(x.id))&&(activeFilter==="all"||(activeFilter==="missing"&&!x.websiteUri)||(activeFilter==="website"&&x.websiteUri)));
     $("results").innerHTML=visible.length?visible.map(x=>{
       const saved=savedLeads.some(item=>item.id===x.id);
-      const signal=!x.websiteUri?"No website listed in source data":!x.audit?"Audit needed":x.audit.opportunity.score>=30?"High · improvements found":x.audit.opportunity.score>=15?"Medium · review suggested":"Low · few flags found";
-      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website in source data")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions"><button class="mini" type="button" data-action="design" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Open design":"Design brief")+'</button><button class="mini saved" type="button" data-action="autobuild" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Rebuild demo":"Build demo")+'</button>'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
+      const signal=!x.websiteUri?"No URL recorded in source data":!x.audit?"Audit needed":x.audit.opportunity.score>=30?"High · improvements found":x.audit.opportunity.score>=15?"Medium · review suggested":"Low · few flags found";
+      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website URL in source data")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions"><button class="mini" type="button" data-action="design" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Open design":"Design brief")+'</button><button class="mini saved" type="button" data-action="autobuild" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Rebuild demo":"Build demo")+'</button>'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No recorded URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
     }).join(""):'<tr><td colspan="6" class="empty">No businesses match this filter.</td></tr>';
   }
 
@@ -817,7 +817,7 @@
         const noWebsite=selected.filter(place=>!place.websiteUri).length;
         const date=manifest.generatedAt?new Date(manifest.generatedAt).toLocaleDateString():"unknown date";
         const fallbackNote=selection.usedFallback?" Search used a wider state tile fallback because no exact city tile was indexed.":"";
-        showMessage("Found "+selected.length+" listings; "+noWebsite+" have no website recorded. Region: "+region.name+". Snapshot: "+date+"."+fallbackNote,"show");
+        showMessage("Found "+selected.length+" listings; "+noWebsite+" have no website URL recorded in this snapshot. Region: "+region.name+". Snapshot: "+date+"."+fallbackNote,"show");
       }
     }catch(err){
       showMessage(err.message||"Search failed. Please try again.","error");
