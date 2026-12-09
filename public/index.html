@@ -361,7 +361,7 @@
       if(b.website){
         const response=await fetch("/api/research?url="+encodeURIComponent(b.website),{headers:{"accept":"application/json"}});
         const data=await response.json();if(!response.ok)throw new Error(data.error||"Official website research failed.");
-        b.researchData=data;b.phone=b.phone||(data.phones||[])[0]||"";b.email=b.email||(data.emails||[])[0]||"";
+        b.researchData=data;b.phone=(data.phones||[])[0]||b.phone||"";b.email=(data.emails||[])[0]||b.email||"";
         const found=(data.services||[]).map(x=>x.name).filter(Boolean);
         if(found.length)b.features=found.join(", ");
         const notes=[];
@@ -513,7 +513,7 @@
       try{
         const response=await fetch("/api/research?url="+encodeURIComponent(b.website),{headers:{"accept":"application/json"}});
         const data=await response.json();if(!response.ok)throw new Error(data.error||"Research request failed.");
-        b.researchData=data;b.phone=b.phone||(data.phones||[])[0]||"";b.email=b.email||(data.emails||[])[0]||"";
+        b.researchData=data;b.phone=(data.phones||[])[0]||b.phone||"";b.email=(data.emails||[])[0]||b.email||"";
         const found=(data.services||[]).map(x=>x.name);
         if(found.length)b.features=found.join(", ");
         const summary=[];
@@ -523,6 +523,10 @@
         if((data.pricing||[]).length)summary.push("Prices published on official website (confirm current): "+data.pricing.map(x=>[x.name,x.price].filter(Boolean).join(" — ")).join("; "));
         if((data.pricingTextEvidence||[]).length)summary.push("Pricing page excerpts to review: "+data.pricingTextEvidence.map(x=>x.excerpt).join("; "));
         if(data.hoursSnippet)summary.push("Hours text found: "+data.hoursSnippet);
+        if(data.phones?.length)summary.push("Published phone(s): "+data.phones.join(", "));
+        if(data.emails?.length)summary.push("Published email(s): "+data.emails.join(", "));
+        if(((data.pricing||[]).length||(data.pricingTextEvidence||[]).length)&&!/pricing/i.test(b.pages))b.pages+=", Pricing";
+        b.phone=(data.phones||[])[0]||b.phone||"";b.email=(data.emails||[])[0]||b.email||"";
         b.researchNotes=summary.join("\n")||"No machine-readable services or pricing were found on the official website. Review the linked pages manually.";
         b.updatedAt=new Date().toISOString();persistDesignBriefs();renderDesignStudio(b);
         showMessage("Website research complete. Review every result and source before generating the client demo.","show");
