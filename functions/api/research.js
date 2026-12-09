@@ -22,19 +22,23 @@ function clean(s) {
     .replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">")
     .replace(/\s+/g," ").trim().slice(0,16000);
 }
-function walk(node, out, source) {
+function walk(node, out, source, parentName = "") {
   if (!node || typeof node !== "object") return;
-  if (Array.isArray(node)) { for (const item of node) walk(item,out,source); return; }
+  if (Array.isArray(node)) { for (const item of node) walk(item,out,source,parentName); return; }
   const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"] || ""];
   const names = types.map(t => String(t).split("/").pop());
   const isService = names.some(t => /^(Service|Product|MenuItem)$/i.test(t));
   const name = typeof node.name === "string" ? node.name.trim() : "";
+  const itemName = name || parentName;
   const description = typeof node.description === "string" ? node.description.trim() : "";
-  const price = node.price ?? node.offers?.price ?? node.offers?.lowPrice ?? node.priceSpecification?.price;
-  const currency = node.priceCurrency ?? node.offers?.priceCurrency ?? node.priceSpecification?.priceCurrency ?? "";
+  const firstOffer = Array.isArray(node.offers) ? node.offers[0] : node.offers;
+  const price = node.price ?? firstOffer?.price ?? firstOffer?.lowPrice ?? node.priceSpecification?.price;
+  const currency = node.priceCurrency ?? firstOffer?.priceCurrency ?? node.priceSpecification?.priceCurrency ?? "";
   const priceText = price != null && String(price).trim() ? String(price).trim() + (currency ? " " + currency : "") : "";
-  if ((isService && name) || (priceText && name)) out.push({ name, description, price:priceText, source, schemaType:names.join(", "), isService });
-  for (const value of Object.values(node)) walk(value,out,source);
+  if ((isService && name) || (priceText && itemName)) {
+    out.push({ name:itemName, description, price:priceText, source, schemaType:names.join(", "), isService });
+  }
+  for (const value of Object.values(node)) walk(value,out,source,itemName);
 }
 function structuredData(html, source) {
   const found = [];
