@@ -63,6 +63,16 @@ The Overture Places theme does not contain OpenStreetMap data. Overture lists so
 
 Review those notices and Overture's current attribution/licensing documentation before redistributing the snapshot or building a commercial product on it.
 
+## Design brief and approval workflow
+
+The Lead Finder includes a first-stage design brief workflow for prospects. Use **Design brief** from a prospect row to create an editable, category-informed concept covering visual direction, color direction, intended audience, proposed pages, primary call to action, functionality, research notes, and items to verify.
+
+- Save a brief as a draft while researching and refining the concept.
+- Approve the design direction internally before moving into website development.
+- The initial suggestions are category-based starting points, not verified facts about a business. Confirm services, audience, brand assets, and claims before using them.
+- Briefs are stored in the current browser's localStorage under `lynxDesignBriefs_v1`; they are not synced across devices or browsers.
+- This first stage creates a structured design brief, not a rendered mockup or a completed website. Website generation and visual mockup creation are later stages.
+
 ## Website Opportunity Scanner and CRM
 
 The dashboard includes an optional website audit action for businesses with a recorded website. The Pages Function at `functions/api/audit.js` requests mobile Lighthouse results from Google PageSpeed Insights and public capture history from the Internet Archive CDX service. Partial results are shown if one provider is unavailable. No website forms are submitted and no login-protected pages are accessed.
