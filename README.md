@@ -69,12 +69,12 @@ Use **Design brief** from a prospect row to create an editable, category-informe
 
 - Save a brief as a draft while researching and refining the concept.
 - Select **Approve & Generate Website** to build a standalone responsive HTML website from the brief.
-- The generated site includes responsive navigation, a hero, service/content sections, contact section, page metadata, and a category/style-informed visual treatment.
+- The generated site uses distinct visual systems for automotive, food/hospitality, beauty, home services, fitness, and general businesses. It includes image-led hero layouts, editorial typography, photography, service cards, gallery, about and contact sections, responsive navigation, and mobile-specific layouts.
 - Use **Preview website** to inspect the generated page, **Download website HTML** to save it, or copy the approved build brief.
 - The generator runs in the browser; it does not require a paid AI API or send prospect data to an external generation service.
 - Initial suggestions are category-based starting points, not verified facts. Confirm services, audience, brand assets, contact details, and claims before publishing. Add real approved photos and genuine reviews; the generator intentionally does not invent either.
 - Generated websites and briefs are stored in the current browser's localStorage under `lynxDesignBriefs_v1`; they are not synced across devices or browsers. Export/download completed HTML and keep backups.
-- This is a fast first-draft generator, not a fully autonomous client-ready publishing pipeline. It does not automatically connect domains, configure live forms or bookings, or deploy client websites.
+- Industry imagery currently uses illustrative remote stock photography. Replace it with the business’s own approved photos before launch. This is a fast first-draft generator, not a fully autonomous client-ready publishing pipeline. It does not automatically connect domains, configure live forms or bookings, or deploy client websites.
 
 ## Website Opportunity Scanner and CRM
 
