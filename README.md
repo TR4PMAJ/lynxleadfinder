@@ -62,3 +62,18 @@ The Overture Places theme does not contain OpenStreetMap data. Overture lists so
 - `public/data/NOTICE.txt`
 
 Review those notices and Overture's current attribution/licensing documentation before redistributing the snapshot or building a commercial product on it.
+
+## Website Opportunity Scanner and CRM
+
+The dashboard includes an optional website audit action for businesses with a recorded website. The Pages Function at `functions/api/audit.js` requests mobile Lighthouse results from Google PageSpeed Insights and public capture history from the Internet Archive CDX service. Partial results are shown if one provider is unavailable. No website forms are submitted and no login-protected pages are accessed.
+
+The audit displays performance, accessibility, SEO, viewport configuration, and available archive history. Its opportunity signal score is a screening aid only: it is not proof that a business is unhappy with its provider or that the website is commercially unsuccessful. Manually inspect the site and verify each observation before outreach.
+
+A browser-local CRM lets you save prospects, update pipeline status, add notes, set follow-up dates, remove records, and export the saved pipeline to CSV. CRM data is stored in the current browser's localStorage; it is not synchronized across devices or users. Export backups regularly.
+
+### Audit endpoint
+
+- `GET /api/audit?url=https%3A%2F%2Fexample.com`
+- Uses Google PageSpeed Insights and Internet Archive CDX.
+- External services may rate-limit requests; retry later if an audit is partially unavailable.
+- Only public HTTP/HTTPS domain names are accepted; direct IP addresses and local hostnames are rejected.
