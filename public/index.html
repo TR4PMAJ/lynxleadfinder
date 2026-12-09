@@ -393,6 +393,7 @@
     '<div class="studio-grid"><div class="studio-form"><div class="studio-form-grid">'+
     '<div class="studio-field"><label for="briefName">Business name</label><input id="briefName" value="'+escapeHtml(b.businessName)+'"></div>'+
     '<div class="studio-field"><label for="briefIndustry">Industry / business type</label><input id="briefIndustry" value="'+escapeHtml(b.industry)+'"></div>'+
+    '<div class="studio-field full"><label for="briefWebsite">Official business website</label><input id="briefWebsite" type="url" value="'+escapeHtml(b.website||"")+'" placeholder="https://business.com"></div>'+
     '<div class="studio-field full"><label for="briefAudience">Ideal customer</label><input id="briefAudience" value="'+escapeHtml(b.audience)+'"></div>'+
     '<div class="studio-field"><label for="briefStyle">Visual direction</label><select id="briefStyle">'+["Premium, confident, performance-focused","Distinctive, polished, editorial","Warm, appetite-led, welcoming","Trustworthy, clear, established","Modern, distinctive, customer-focused","Minimal, calm, highly legible","Bold, energetic, high-contrast"].map(v=>'<option '+(b.style===v?'selected':'')+'>'+escapeHtml(v)+'</option>').join("")+'</select></div>'+
     '<div class="studio-field"><label for="briefPalette">Color direction</label><input id="briefPalette" value="'+escapeHtml(b.palette)+'"></div>'+
@@ -495,7 +496,9 @@
     if(action==="preview"||action==="download"){const builtBrief=designBriefs.find(item=>String(item.id)===String(activeDesignBriefId));if(action==="preview")openGeneratedPreview(builtBrief);else downloadGeneratedWebsite(builtBrief);return;}
     const b=designBriefs.find(item=>String(item.id)===String(activeDesignBriefId));if(!b)return;
     if(action==="research"){
-      if(!b.website){showMessage("This business has no website URL to research. Add its official website first.","error");return;}
+      const enteredWebsite=$("briefWebsite")?.value.trim()||b.website||"";
+      b.website=enteredWebsite?(/^https?:\\/\\//i.test(enteredWebsite)?enteredWebsite:"https://"+enteredWebsite):"";
+      if(!b.website){showMessage("Add the business's official website URL before researching.","error");return;}
       const researchButton=panel.querySelector('[data-studio-action="research"]');if(researchButton){researchButton.disabled=true;researchButton.textContent="Researching official website…";}
       try{
         const response=await fetch("/api/research?url="+encodeURIComponent(b.website),{headers:{"accept":"application/json"}});
@@ -514,7 +517,7 @@
       }catch(error){showMessage("Website research could not be completed: "+(error.message||"Unknown error"),"error");if(researchButton){researchButton.disabled=false;researchButton.textContent=b.researchData?"↻ Refresh website research":"Research official website";}}
       return;
     }
-    b.businessName=$("briefName").value.trim();b.industry=$("briefIndustry").value.trim();b.audience=$("briefAudience").value.trim();b.style=$("briefStyle").value;b.palette=$("briefPalette").value.trim();b.pages=$("briefPages").value.trim();b.cta=$("briefCta").value.trim();b.features=$("briefFeatures").value.trim();b.researchNotes=$("briefResearch").value.trim();b.verifiedNotes=$("briefVerify").value.trim();b.updatedAt=new Date().toISOString();
+    b.businessName=$("briefName").value.trim();b.industry=$("briefIndustry").value.trim();b.website=$("briefWebsite").value.trim();b.audience=$("briefAudience").value.trim();b.style=$("briefStyle").value;b.palette=$("briefPalette").value.trim();b.pages=$("briefPages").value.trim();b.cta=$("briefCta").value.trim();b.features=$("briefFeatures").value.trim();b.researchNotes=$("briefResearch").value.trim();b.verifiedNotes=$("briefVerify").value.trim();b.updatedAt=new Date().toISOString();
     try{
       if(action==="approve"||action==="redesign"){
         if(!b.businessName||!b.industry)throw new Error("Add a business name and industry before generating.");
