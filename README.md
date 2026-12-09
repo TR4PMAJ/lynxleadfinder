@@ -65,16 +65,17 @@ Review those notices and Overture's current attribution/licensing documentation 
 
 ## Design brief and website generator
 
-Use **Design brief** from a prospect row to create an editable, category-informed concept covering visual direction, color direction, intended audience, proposed pages, primary call to action, functionality, research notes, and items to verify.
+Use **Build demo** on a prospect row to automatically create an editable brief, research the official website when the listing has a website URL, and generate a standalone responsive HTML concept. **Rebuild demo** repeats the process with a different page composition and art direction. The same actions are available from saved CRM records.
 
-- Save a brief as a draft while researching and refining the concept.
-- Select **Approve & Generate Website** to build a standalone responsive HTML website from the brief.
-- The generated site uses distinct visual systems for automotive, food/hospitality, beauty, home services, fitness, and general businesses. It includes image-led hero layouts, editorial typography, photography, service cards, gallery, about and contact sections, responsive navigation, and mobile-specific layouts.
-- Use **Preview website** to inspect the generated page, **Download website HTML** to save it, or copy the approved build brief.
-- The generator runs in the browser; it does not require a paid AI API or send prospect data to an external generation service.
-- Initial suggestions are category-based starting points, not verified facts. Confirm services, audience, brand assets, contact details, and claims before publishing. Add real approved photos and genuine reviews; the generator intentionally does not invent either.
-- Generated websites and briefs are stored in the current browser's localStorage under `lynxDesignBriefs_v1`; they are not synced across devices or browsers. Export/download completed HTML and keep backups.
-- Industry imagery currently uses illustrative remote stock photography. Replace it with the business’s own approved photos before launch. This is a fast first-draft generator, not a fully autonomous client-ready publishing pipeline. It does not automatically connect domains, configure live forms or bookings, or deploy client websites.
+- **Research official website** checks the supplied business domain and up to four same-domain pages whose paths or link labels suggest services, pricing, menus, repairs, or bookings. It reads public HTML and JSON-LD structured data; it does not log in, submit forms, or access private pages.
+- Research results include source links for service names, published prices, and contact links found in the source markup. Visible price text is identified as information published on the website, not a guarantee that the amount is still current. Review the source and confirm pricing with the business before publishing.
+- If the listing has no website URL, a website blocks automated access, or no structured details can be extracted, the app still generates a conservative industry-based concept. It does not invent customer reviews, business history, exact prices, or contact details.
+- You can add an official website URL manually in the design brief, then select **Research official website**. Services and source-linked prices are added to the generated site when research finds them.
+- The generated site uses four different page compositions that rotate when you redesign or rebuild, in addition to distinct direction choices for automotive, food/hospitality, beauty, home services, fitness, and general businesses. It includes responsive navigation, image-led layouts, service sections, gallery/about sections where requested, and contact actions that use a source phone number or email when available.
+- Use **Preview website** to inspect the generated page and **Download website HTML** to save it as a separate client-facing file. The client-facing HTML contains the business’s branding/content, not the Lead Finder interface.
+- Website generation runs in the browser and does not require a paid AI generation API. Website research runs through the Pages Function at `functions/api/research.js`; it fetches public same-domain pages only.
+- Generated websites and briefs are stored in the current browser's localStorage under `lynxDesignBriefs_v1`; they are not synced across devices or browsers. Download completed HTML and keep backups.
+- Industry imagery uses illustrative remote stock photography. Replace it with the business’s own approved photos before launch. This is an automated first-draft workflow, not a fully autonomous publishing pipeline: it does not connect domains, deploy client sites, or create live booking/payment systems.
 
 ## Website Opportunity Scanner and CRM
 
@@ -83,6 +84,14 @@ The dashboard includes an optional website audit action for businesses with a re
 The audit displays performance, accessibility, SEO, viewport configuration, and available archive history. Its opportunity signal score is a screening aid only: it is not proof that a business is unhappy with its provider or that the website is commercially unsuccessful. Manually inspect the site and verify each observation before outreach.
 
 A browser-local CRM lets you save prospects, update pipeline status, add notes, set follow-up dates, remove records, and export the saved pipeline to CSV. CRM data is stored in the current browser's localStorage; it is not synchronized across devices or users. Export backups regularly.
+
+### Official website research endpoint
+
+- `GET /api/research?url=https%3A%2F%2Fexample.com`
+- Reads the homepage and up to four relevant same-origin pages, with short request timeouts.
+- Extracts service/product/menu structured data, visible service headings/list items, price text, and `mailto:` / `tel:` links where available.
+- Returns the source URL for extracted items. Research is a source-finding aid, not a guarantee that a price is still active or that a business offers a service today.
+- Sites that require JavaScript rendering, block automated requests, or publish details only in images may return incomplete results. Confirm details before publishing.
 
 ### Audit endpoint
 
