@@ -154,7 +154,7 @@ export async function onRequestGet({request}) {
   const hoursMatch = pageSummaries.map(p => p.text.match(/(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)[^.!?]{0,120}(?:AM|PM|closed)/i)).find(Boolean);
   return json({
     website:target.href, researchedAt:new Date().toISOString(),
-    services:services.map(name=>({name,source:serviceItems.find(x=>x.name===name)?.source||target.href})),
+    services:services.map(name=>{const item=serviceItems.find(x=>x.name===name)||{};return{name,description:item.description||"",source:item.source||target.href,sourceType:item.sourceType||"Structured website data"};}),
     pricing:pricingItems.slice(0,40),
     pricingTextEvidence:textEvidence.slice(0,8),
     emails:contact.emails,phones:contact.phones,
