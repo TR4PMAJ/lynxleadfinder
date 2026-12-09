@@ -113,6 +113,31 @@
   .data-disclaimer:before{content:"i";display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border:1px solid #59605b;border-radius:50%;color:var(--yellow);font-size:10px;font-weight:800}
   .footer{display:flex;justify-content:space-between;gap:14px;margin-top:23px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07);color:#69716d;font-size:10px}
   .footer a{color:#b8a34e}
+
+  .mini{min-height:32px;padding:0 10px;border:1px solid #62531d;border-radius:8px;background:rgba(244,196,48,.09);color:#f5d76b;font-size:10px;font-weight:800;white-space:nowrap}
+  .mini.saved{border-color:#31523a;background:rgba(74,130,83,.12);color:#a6d5ae}
+  .row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .audit-panel{display:none;margin-top:16px;padding:18px;border:1px solid #5b4d1c;border-radius:13px;background:linear-gradient(145deg,rgba(244,196,48,.07),rgba(15,17,18,.98))}
+  .audit-panel.show{display:block}
+  .audit-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .audit-head h3{margin:0;font-size:16px}
+  .audit-meta{color:#9da39e;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+  .audit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}
+  .audit-metric{padding:12px;border:1px solid #343a3d;border-radius:10px;background:#111415}
+  .audit-metric strong{display:block;font-size:22px;color:var(--yellow);line-height:1.2}
+  .audit-metric span{font-size:9px;color:#9da39e;text-transform:uppercase;letter-spacing:.1em}
+  .audit-notes{margin-top:14px;color:#c4c8c1;font-size:11px;line-height:1.65}
+  .audit-notes ul{margin:6px 0 0;padding-left:18px}
+  .audit-warn{margin-top:12px;color:#b9bdb6;font-size:10px;line-height:1.6}
+  .crm-panel{margin-top:17px}
+  .crm-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .crm-tools p{margin:0;color:#8f9692;font-size:11px;flex:1}
+  .crm-table{min-width:850px}
+  .crm-table select,.crm-table input,.crm-table textarea{max-width:170px;width:100%;border:1px solid #343a3d;border-radius:7px;background:#111415;color:#eee;padding:7px;font:inherit;font-size:11px}
+  .crm-table textarea{min-width:150px;min-height:45px;resize:vertical}
+  .crm-remove{border:1px solid #633b3b;background:rgba(150,45,45,.12);color:#ffaaaa;padding:6px 8px;font-size:10px}
+  @media(max-width:650px){.audit-grid{grid-template-columns:repeat(2,1fr)}.audit-head{flex-direction:column}}
+
   @media(max-width:900px){.formgrid{grid-template-columns:1fr 1fr}.formgrid #searchBtn{width:100%}.hero-grid{align-items:flex-start}.hero-note{flex-basis:190px}}
   @media(max-width:650px){.shell{width:min(100% - 30px,1240px);padding-top:18px}.topbar{align-items:flex-start}.top-meta{align-items:flex-end;flex-direction:column;gap:7px}.meta-pill{font-size:8px;padding:6px 9px}.brand-symbol{width:42px;height:42px}.brand-name{font-size:15px}.brand-sub{font-size:8px}.hero{padding:40px 0 23px}.hero-grid{display:block}.hero-note{display:none}h1{font-size:clamp(39px,11vw,57px)}.intro{font-size:13px;margin-top:14px}.search-panel{padding:21px 17px 17px}.search-panel:before{left:17px;right:17px}.panel-heading h2,.results-title h2{font-size:19px}.formgrid{grid-template-columns:1fr}.formgrid #searchBtn{width:100%}.stats{gap:8px;margin:13px 0 17px}.stat{min-height:101px;padding:13px 12px}.stat-top{font-size:8px;letter-spacing:.1em}.stat strong{font-size:26px}.stat-desc{font-size:9px}.results-panel{padding:19px 14px 16px}.results-header{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.results-tools{align-items:flex-start;flex-direction:column;margin-top:16px}.results-hint{white-space:normal}.footer{flex-direction:column}.data-disclaimer{font-size:9px}}
   @media(max-width:390px){.top-meta .meta-pill:first-child{display:none}.brand-name{letter-spacing:.1em}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.stat:last-child strong{font-size:24px}}
@@ -218,11 +243,33 @@
       </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Business</th><th>Phone</th><th>Address</th><th>Website status</th><th>Listing</th></tr></thead>
-          <tbody id="results"><tr><td colspan="5" class="empty">Run a search to discover your first prospects.</td></tr></tbody>
+          <thead><tr><th>Business</th><th>Phone</th><th>Address</th><th>Website status</th><th>Listing</th><th>Actions</th></tr></thead>
+          <tbody id="results"><tr><td colspan="6" class="empty">Run a search to discover your first prospects.</td></tr></tbody>
         </table>
       </div>
+      <div id="auditPanel" class="audit-panel" aria-live="polite"></div>
       <div class="data-disclaimer">Business details are sourced from Overture Maps Places. Missing website or phone details do not prove the business has none; check each prospect before contacting them.</div>
+    </section>
+
+
+    <section class="results-panel crm-panel">
+      <header class="results-header">
+        <div class="results-title">
+          <div class="section-kicker">03 / CUSTOMER RELATIONSHIPS</div>
+          <h2>Saved <span>CRM</span><span id="crmCount" class="sub">0 saved</span></h2>
+        </div>
+        <div class="crm-tools">
+          <p>Save prospects, track conversations and set follow-up dates. Records stay in this browser.</p>
+          <button class="secondary" id="exportCrmBtn" type="button">Export CRM CSV ↓</button>
+        </div>
+      </header>
+      <div class="tablewrap" style="margin-top:16px">
+        <table class="crm-table">
+          <thead><tr><th>Business</th><th>Website</th><th>Status</th><th>Follow-up</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="crmResults"><tr><td colspan="6" class="empty">Save a prospect from your search results to start your CRM.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="data-disclaimer">CRM records are stored locally in this browser using localStorage. They are not synced between devices or users. Export a backup regularly.</div>
     </section>
 
     <footer class="footer">
@@ -234,15 +281,104 @@
   const $ = (id) => document.getElementById(id);
   let leads = [];
   let activeFilter = "all";
+  const CRM_KEY = "lynxLeadFinderCRM_v1";
+  const crmStatuses = ["New", "Audited", "Contacted", "Interested", "Proposal sent", "Won", "Lost", "Not a fit"];
+  let savedLeads = loadSavedLeads();
   let snapshotCache = null;
   let snapshotPromise = null;
+
+  function loadSavedLeads(){
+    try{
+      const parsed=JSON.parse(localStorage.getItem(CRM_KEY)||"[]");
+      return Array.isArray(parsed)?parsed:[];
+    }catch{return [];}
+  }
+  function persistCRM(){
+    try{localStorage.setItem(CRM_KEY,JSON.stringify(savedLeads));renderCRM();}
+    catch{showMessage("Your browser could not save CRM data. Export your CRM CSV and check available browser storage.","error");}
+  }
+  function csvDownload(rows,filename){
+    if(!rows.length){showMessage("There are no records to export yet.","error");return;}
+    const cols=Object.keys(rows[0]);
+    const csv=[cols.join(","),...rows.map(row=>cols.map(k=>'"'+String(row[k]??"").replace(/"/g,'""')+'"').join(","))].join("\\n");
+    const a=document.createElement("a");const blobUrl=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=blobUrl;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(blobUrl),1000);
+  }
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function showMessage(text, type="show"){const el=$("message");el.textContent=text;el.className="message "+type;}
   function render(){
     const missing=leads.filter(x=>!x.websiteUri).length;
-    $("total").textContent=leads.length;$("noSite").textContent=missing;$("withSite").textContent=leads.length-missing;$("count").textContent=leads.length+" saved";
+    $("total").textContent=leads.length;$("noSite").textContent=missing;$("withSite").textContent=leads.length-missing;$("count").textContent=leads.length+" found";
     const visible=leads.filter(x=>activeFilter==="all"||(activeFilter==="missing"&&!x.websiteUri)||(activeFilter==="website"&&x.websiteUri));
-    $("results").innerHTML=visible.length?visible.map(x=>'<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+ (x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">No businesses match this filter.</td></tr>';
+    $("results").innerHTML=visible.length?visible.map(x=>{
+      const saved=savedLeads.some(item=>item.id===x.id);
+      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions">'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button></div></td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">No businesses match this filter.</td></tr>';
+  }
+
+  function renderCRM(){
+    $("crmCount").textContent=savedLeads.length+" saved";
+    $("crmResults").innerHTML=savedLeads.length?savedLeads.map(item=>'<tr data-crm-id="'+escapeHtml(item.id)+'"><td><span class="biz">'+escapeHtml(item.name)+'</span><span class="sub">'+escapeHtml(item.type||"")+'</span></td><td>'+(item.websiteUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(item.websiteUri)+'">Open ↗</a>':'Not listed')+'</td><td><select data-field="status" aria-label="Lead status">'+crmStatuses.map(status=>'<option '+(item.status===status?'selected':'')+'>'+escapeHtml(status)+'</option>').join("")+'</select></td><td><input type="date" data-field="followUp" value="'+escapeHtml(item.followUp||"")+'" aria-label="Follow-up date"></td><td><textarea data-field="notes" aria-label="Lead notes" placeholder="Conversation notes…">'+escapeHtml(item.notes||"")+'</textarea></td><td><button class="crm-remove" type="button" data-action="remove-crm" data-id="'+escapeHtml(item.id)+'">Remove</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">Save a prospect from your search results to start your CRM.</td></tr>';
+  }
+
+  function saveLeadToCRM(id){
+    const lead=leads.find(item=>String(item.id)===String(id));
+    if(!lead)return;
+    if(savedLeads.some(item=>String(item.id)===String(id))){showMessage("This business is already saved in your CRM.","show");return;}
+    savedLeads.unshift({...lead,status:"New",notes:"",followUp:"",audit:null,savedAt:new Date().toISOString()});
+    persistCRM();render();showMessage(lead.name+" was saved to your CRM.","show");
+  }
+
+  function opportunityScore(audit){
+    const points=[];
+    const p=audit.pageSpeed;
+    if(p?.performance!=null) points.push({label:"Performance",points:p.performance<50?30:p.performance<70?20:p.performance<85?10:0,detail:p.performance+"/100"});
+    if(p?.accessibility!=null) points.push({label:"Accessibility",points:p.accessibility<60?15:p.accessibility<80?8:0,detail:p.accessibility+"/100"});
+    if(p?.seo!=null) points.push({label:"SEO",points:p.seo<60?15:p.seo<80?8:0,detail:p.seo+"/100"});
+    if(p?.viewportConfigured===false) points.push({label:"Mobile viewport",points:15,detail:"Viewport configuration not detected"});
+    if(audit.archive?.oldestCapture?.date){
+      const years=(Date.now()-new Date(audit.archive.oldestCapture.date).getTime())/(365.25*86400000);
+      if(years>5) points.push({label:"Historical footprint",points:10,detail:"Archive history begins over 5 years ago"});
+    }
+    const score=points.reduce((sum,item)=>sum+item.points,0);
+    const coverage=points.length;
+    return {score,coverage,points};
+  }
+
+  async function runWebsiteAudit(id){
+    const lead=leads.find(item=>String(item.id)===String(id));
+    if(!lead||!lead.websiteUri)return;
+    const panel=$("auditPanel");
+    panel.className="audit-panel show";
+    panel.innerHTML='<div class="audit-head"><div><h3>Auditing '+escapeHtml(lead.name)+'</h3><div class="audit-meta">'+escapeHtml(lead.websiteUri)+'</div></div><span class="tag">Running checks…</span></div><p class="audit-warn">Checking mobile PageSpeed indicators and public website archive history. This may take up to a minute.</p>';
+    try{
+      const response=await fetch("/api/audit?url="+encodeURIComponent(lead.websiteUri),{headers:{"accept":"application/json"}});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Audit request failed.");
+      const scored=opportunityScore(data);
+      lead.audit={...data,opportunity:scored};
+      const crm=savedLeads.find(item=>String(item.id)===String(id));
+      if(crm){crm.audit=lead.audit;persistCRM();}
+      const p=data.pageSpeed||{};
+      const metrics=[
+        ["Performance",p.performance==null?"—":p.performance+"/100"],
+        ["Accessibility",p.accessibility==null?"—":p.accessibility+"/100"],
+        ["SEO",p.seo==null?"—":p.seo+"/100"],
+        ["Opportunity signals",scored.score]
+      ];
+      const details=[];
+      if(p.viewportConfigured===false)details.push("Mobile viewport configuration was not detected.");
+      if(p.performance!=null&&p.performance<70)details.push("Mobile performance score is below 70.");
+      if(p.accessibility!=null&&p.accessibility<80)details.push("Accessibility score indicates potential improvements.");
+      if(p.seo!=null&&p.seo<80)details.push("SEO audit indicates potential improvements.");
+      if(data.archive?.oldestCapture?.date)details.push("Oldest Wayback capture found: "+data.archive.oldestCapture.date+". Historical age does not prove the current design is outdated.");
+      if(!details.length)details.push("No major automated warning was identified from the available checks. Manually inspect the design, forms, booking flow and service information.");
+      const metricsHtml=metrics.map(([label,value])=>'<div class="audit-metric"><strong>'+escapeHtml(value)+'</strong><span>'+escapeHtml(label)+'</span></div>').join("");
+      const errors=(data.errors||[]).map(escapeHtml).join("<br>");
+      panel.innerHTML='<div class="audit-head"><div><h3>Website audit · '+escapeHtml(lead.name)+'</h3><div class="audit-meta"><a class="link" href="'+escapeHtml(data.website)+'" target="_blank" rel="noopener">'+escapeHtml(data.website)+'</a> · '+escapeHtml(new Date(data.auditedAt).toLocaleString())+'</div></div><span class="tag">'+scored.score+' signal points</span></div><div class="audit-grid">'+metricsHtml+'</div><div class="audit-notes"><strong>What to investigate</strong><ul>'+details.map(item=>'<li>'+escapeHtml(item)+'</li>').join("")+'</ul></div><div class="audit-warn">Coverage: '+scored.coverage+' automated signal categories returned data. This score is a screening aid, not proof of owner dissatisfaction or a guarantee of sales. Check the actual website manually before contacting the business.'+(errors?'<br>Partial service warnings: '+errors:'')+'</div>';
+      panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }catch(error){
+      panel.innerHTML='<div class="audit-head"><div><h3>Audit could not be completed</h3><div class="audit-meta">'+escapeHtml(lead.name)+'</div></div><span class="tag">Needs retry</span></div><p class="audit-warn">'+escapeHtml(error.message||"Unknown audit error")+'</p>';
+    }
   }
   function normalizeText(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
   let regionManifestCache=null;
