@@ -497,7 +497,7 @@
     const b=designBriefs.find(item=>String(item.id)===String(activeDesignBriefId));if(!b)return;
     if(action==="research"){
       const enteredWebsite=$("briefWebsite")?.value.trim()||b.website||"";
-      b.website=enteredWebsite?(/^https?:\\/\\//i.test(enteredWebsite)?enteredWebsite:"https://"+enteredWebsite):"";
+      b.website=enteredWebsite?(/^https?:\/\//i.test(enteredWebsite)?enteredWebsite:"https://"+enteredWebsite):"";
       if(!b.website){showMessage("Add the business's official website URL before researching.","error");return;}
       const researchButton=panel.querySelector('[data-studio-action="research"]');if(researchButton){researchButton.disabled=true;researchButton.textContent="Researching official website…";}
       try{
