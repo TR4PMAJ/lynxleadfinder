@@ -428,7 +428,7 @@
     const layoutVariant=Math.max(1,Math.min(4,Number(b.layoutVariant)||layoutDefaults[kind]||1));
     b.layoutVariant=layoutVariant;
     const contactPhone=String(b.phone||b.researchData?.phones?.[0]||"").trim();
-    const phoneHref=contactPhone.replace(/[^+\\d]/g,"");
+    const phoneHref=contactPhone.replace(/[^+\d]/g,"");
     const contactEmail=String(b.email||b.researchData?.emails?.[0]||"").trim();
     const contactAction=phoneHref?'<a class="button" href="tel:'+esc(phoneHref)+'">Call '+esc(name)+' <span>↗</span></a>':contactEmail?'<a class="button" href="mailto:'+esc(contactEmail)+'">Email '+esc(name)+' <span>↗</span></a>':'<span class="button button-disabled">Contact details to be confirmed</span>';
     const contactDetails=phoneHref?'<p class="location"><a href="tel:'+esc(phoneHref)+'">'+esc(contactPhone)+'</a></p>':contactEmail?'<p class="location"><a href="mailto:'+esc(contactEmail)+'">'+esc(contactEmail)+'</a></p>':'';
