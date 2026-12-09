@@ -84,6 +84,24 @@ function contactDetails(pages) {
   }
   return {emails:[...emails].slice(0,5),phones:[...phones].slice(0,5)};
 }
+function metaValue(html, wanted) {
+  const re = /<meta\b[^>]*>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const tag = m[0];
+    const name = (tag.match(/\b(?:name|property)=["']([^"']+)["']/i)||[])[1]||"";
+    const content = (tag.match(/\bcontent=["']([^"']*)["']/i)||[])[1]||"";
+    if (name.toLowerCase() === wanted.toLowerCase() && content.trim()) return clean(content).slice(0,320);
+  }
+  return "";
+}
+function homepageCopy(html) {
+  const headingMatch = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  const heading = headingMatch ? clean(headingMatch[1]).slice(0,120) : "";
+  const description = metaValue(html,"description") || metaValue(html,"og:description");
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  return {heading,description,title:titleMatch?clean(titleMatch[1]).slice(0,140):""};
+}
 function sameOriginLinks(html, base) {
   const links = [];
   const re = /<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -122,6 +140,7 @@ export async function onRequestGet({request}) {
   catch (e) { return json({error:e.message},400); }
   const home = await fetchPage(target);
   if (!home) return json({error:"Could not read the business website. It may block automated access or be temporarily unavailable.",website:target.href},502);
+  const homepage = homepageCopy(home);
   const pages = [{url:target,html:home}];
   const links = sameOriginLinks(home,target).slice(0,4);
   const linkedPages = await Promise.all(links.map(async link => ({url:link,html:await fetchPage(link)})));
@@ -158,7 +177,7 @@ export async function onRequestGet({request}) {
     pricing:pricingItems.slice(0,40),
     pricingTextEvidence:textEvidence.slice(0,8),
     emails:contact.emails,phones:contact.phones,
-    businessName:(home.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1] ? clean((home.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]).slice(0,140) : "",
+    businessName:homepage.title,homeHeading:homepage.heading,homeDescription:homepage.description,
     hoursSnippet:hoursMatch ? hoursMatch[0] : "",
     pages:pageSummaries.map(p=>({url:p.url,title:p.title})),
     note:"Information was extracted from public pages on the supplied business domain. A source link is provided for each result where possible. Review accuracy and current availability with the business before publishing. No result means the pages we could access did not expose that information in the available page markup."
