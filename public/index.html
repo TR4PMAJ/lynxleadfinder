@@ -359,7 +359,7 @@
       if(b.website){
         const response=await fetch("/api/research?url="+encodeURIComponent(b.website),{headers:{"accept":"application/json"}});
         const data=await response.json();if(!response.ok)throw new Error(data.error||"Official website research failed.");
-        b.researchData=data;
+        b.researchData=data;b.phone=b.phone||(data.phones||[])[0]||"";b.email=b.email||(data.emails||[])[0]||"";
         const found=(data.services||[]).map(x=>x.name).filter(Boolean);
         if(found.length)b.features=found.join(", ");
         const notes=[];
@@ -497,7 +497,7 @@
       try{
         const response=await fetch("/api/research?url="+encodeURIComponent(b.website),{headers:{"accept":"application/json"}});
         const data=await response.json();if(!response.ok)throw new Error(data.error||"Research request failed.");
-        b.researchData=data;
+        b.researchData=data;b.phone=b.phone||(data.phones||[])[0]||"";b.email=b.email||(data.emails||[])[0]||"";
         const found=(data.services||[]).map(x=>x.name);
         if(found.length)b.features=found.join(", ");
         const summary=[];
@@ -568,8 +568,8 @@
     const visible=leads.filter(x=>!rejectedLeads.some(r=>String(r.id)===String(x.id))&&(activeFilter==="all"||(activeFilter==="missing"&&!x.websiteUri)||(activeFilter==="website"&&x.websiteUri)));
     $("results").innerHTML=visible.length?visible.map(x=>{
       const saved=savedLeads.some(item=>item.id===x.id);
-      const signal=!x.websiteUri?"High opportunity · no website":!x.audit?"Audit needed":x.audit.opportunity.score>=30?"High · improvements found":x.audit.opportunity.score>=15?"Medium · review suggested":"Low · few flags found";
-      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions"><button class="mini" type="button" data-action="design" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Open design":"Design brief")+'</button><button class="mini saved" type="button" data-action="autobuild" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Rebuild demo":"Build demo")+'</button>'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
+      const signal=!x.websiteUri?"No website listed in source data":!x.audit?"Audit needed":x.audit.opportunity.score>=30?"High · improvements found":x.audit.opportunity.score>=15?"Medium · review suggested":"Low · few flags found";
+      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website in source data")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions"><button class="mini" type="button" data-action="design" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Open design":"Design brief")+'</button><button class="mini saved" type="button" data-action="autobuild" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Rebuild demo":"Build demo")+'</button>'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
     }).join(""):'<tr><td colspan="6" class="empty">No businesses match this filter.</td></tr>';
   }
 
