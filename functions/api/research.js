@@ -161,6 +161,6 @@ export async function onRequestGet({request}) {
     businessName:(home.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1] ? clean((home.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]).slice(0,140) : "",
     hoursSnippet:hoursMatch ? hoursMatch[0] : "",
     pages:pageSummaries.map(p=>({url:p.url,title:p.title})),
-    note:"Information was extracted from public pages on the supplied business domain. A source link is provided for each result where possible. Review accuracy and current availability with the business before publishing. No result means the site did not expose that information in a machine-readable format."
+    note:"Information was extracted from public pages on the supplied business domain. A source link is provided for each result where possible. Review accuracy and current availability with the business before publishing. No result means the pages we could access did not expose that information in the available page markup."
   });
 }
