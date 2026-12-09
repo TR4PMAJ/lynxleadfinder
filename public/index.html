@@ -837,6 +837,7 @@
   document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()}));
   $("clearBtn").addEventListener("click",()=>{leads=[];render();$("message").className="message"});
   renderRejected();
+  renderCRM();
   $("exportBtn").addEventListener("click",()=>{
     if(!leads.length){showMessage("Search for businesses before exporting.","error");return}
     const cols=["name","type","phone","address","websiteUri","googleMapsUri"];
