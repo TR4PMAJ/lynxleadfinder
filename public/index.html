@@ -253,9 +253,15 @@
 
 
     <section class="results-panel crm-panel">
+      <header class="results-header"><div class="results-title"><div class="section-kicker">03 / DO NOT CONTACT</div><h2>Rejected <span>leads</span><span id="rejectedCount" class="sub">0 saved</span></h2></div><div class="crm-tools"><p>Businesses marked “No” stay here and are hidden from future searches on this browser.</p><button class="secondary" id="exportRejectedBtn" type="button">Export list CSV ↓</button></div></header>
+      <div class="tablewrap" style="margin-top:16px"><table class="crm-table"><thead><tr><th>Business</th><th>Phone</th><th>Address</th><th>Marked on</th><th></th></tr></thead><tbody id="rejectedResults"><tr><td colspan="5" class="empty">No rejected leads yet.</td></tr></tbody></table></div>
+    </section>
+
+
+    <section class="results-panel crm-panel">
       <header class="results-header">
         <div class="results-title">
-          <div class="section-kicker">03 / CUSTOMER RELATIONSHIPS</div>
+          <div class="section-kicker">04 / CUSTOMER RELATIONSHIPS</div>
           <h2>Saved <span>CRM</span><span id="crmCount" class="sub">0 saved</span></h2>
         </div>
         <div class="crm-tools">
@@ -282,6 +288,8 @@
   let leads = [];
   let activeFilter = "all";
   const CRM_KEY = "lynxLeadFinderCRM_v1";
+  const REJECTED_KEY = "lynxLeadFinderRejected_v1";
+  let rejectedLeads = loadRejectedLeads();
   const crmStatuses = ["New", "Audited", "Contacted", "Interested", "Proposal sent", "Won", "Lost", "Not a fit"];
   let savedLeads = loadSavedLeads();
   let snapshotCache = null;
@@ -292,6 +300,23 @@
       const parsed=JSON.parse(localStorage.getItem(CRM_KEY)||"[]");
       return Array.isArray(parsed)?parsed:[];
     }catch{return [];}
+  }
+  function loadRejectedLeads(){try{const parsed=JSON.parse(localStorage.getItem(REJECTED_KEY)||"[]");return Array.isArray(parsed)?parsed:[];}catch{return [];}}
+  function persistRejected(){try{localStorage.setItem(REJECTED_KEY,JSON.stringify(rejectedLeads));renderRejected();}catch{showMessage("Could not save the do-not-contact list in this browser.","error");}}
+  function rejectLead(id){
+    const lead=leads.find(item=>String(item.id)===String(id));if(!lead)return;
+    if(rejectedLeads.some(item=>String(item.id)===String(id))){showMessage("This business is already on your do-not-contact list.");return;}
+    rejectedLeads.unshift({...lead,rejectedAt:new Date().toISOString()});
+    const crm=savedLeads.find(item=>String(item.id)===String(id));if(crm){crm.status="Not a fit";crm.notes=(crm.notes?crm.notes+"\n":"")+"Marked no / do not contact." ;persistCRM();}
+    persistRejected();leads=leads.filter(item=>String(item.id)!==String(id));render();
+    showMessage(lead.name+" was removed from prospects and added to your do-not-contact list.");
+  }
+  function restoreRejected(id){
+    rejectedLeads=rejectedLeads.filter(item=>String(item.id)!==String(id));persistRejected();showMessage("Lead removed from the do-not-contact list. It can appear in future searches again.");
+  }
+  function renderRejected(){
+    $("rejectedCount").textContent=rejectedLeads.length+" saved";
+    $("rejectedResults").innerHTML=rejectedLeads.length?rejectedLeads.map(item=>'<tr><td><span class="biz">'+escapeHtml(item.name)+'</span><span class="sub">'+escapeHtml(item.type||"")+'</span></td><td>'+escapeHtml(item.phone||"Not listed")+'</td><td>'+escapeHtml(item.address||"Not listed")+'</td><td>'+escapeHtml(item.rejectedAt?new Date(item.rejectedAt).toLocaleDateString():"")+'</td><td><button class="mini" type="button" data-action="restore-rejected" data-id="'+escapeHtml(item.id)+'">Restore</button></td></tr>').join(""):'<tr><td colspan="5" class="empty">No rejected leads yet.</td></tr>';
   }
   function persistCRM(){
     try{localStorage.setItem(CRM_KEY,JSON.stringify(savedLeads));renderCRM();}
@@ -308,11 +333,11 @@
   function render(){
     const missing=leads.filter(x=>!x.websiteUri).length;
     $("total").textContent=leads.length;$("noSite").textContent=missing;$("withSite").textContent=leads.length-missing;$("count").textContent=leads.length+" found";
-    const visible=leads.filter(x=>activeFilter==="all"||(activeFilter==="missing"&&!x.websiteUri)||(activeFilter==="website"&&x.websiteUri));
+    const visible=leads.filter(x=>!rejectedLeads.some(r=>String(r.id)===String(x.id))&&(activeFilter==="all"||(activeFilter==="missing"&&!x.websiteUri)||(activeFilter==="website"&&x.websiteUri)));
     $("results").innerHTML=visible.length?visible.map(x=>{
       const saved=savedLeads.some(item=>item.id===x.id);
       const signal=!x.websiteUri?"High opportunity · no website":!x.audit?"Audit needed":x.audit.opportunity.score>=30?"High · improvements found":x.audit.opportunity.score>=15?"Medium · review suggested":"Low · few flags found";
-      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions">'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button></div></td></tr>';
+      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions">'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
     }).join(""):'<tr><td colspan="6" class="empty">No businesses match this filter.</td></tr>';
   }
 
@@ -546,7 +571,7 @@
           googleMapsUri:"https://www.google.com/maps/search/?api=1&query="+place.latitude+","+place.longitude,
           confidence:place.confidence
         }));
-      leads=selected;
+      leads=selected.filter(place=>!rejectedLeads.some(item=>String(item.id)===String(place.id)));
       activeFilter="all";
       document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));
       render();
@@ -564,8 +589,12 @@
       btn.disabled=false;btn.textContent="Search leads ↗";
     }
   });
+  $("results").addEventListener("click",e=>{const btn=e.target.closest("button[data-action]");if(!btn)return;const id=btn.dataset.id;if(btn.dataset.action==="audit")runWebsiteAudit(id);if(btn.dataset.action==="save")saveLeadToCRM(id);if(btn.dataset.action==="reject"&&confirm("Mark "+(leads.find(x=>String(x.id)===String(id))?.name||"this business")+" as not interested? It will be hidden from future searches on this browser."))rejectLead(id);});
+  $("rejectedResults").addEventListener("click",e=>{const btn=e.target.closest('button[data-action="restore-rejected"]');if(btn)restoreRejected(btn.dataset.id);});
+  $("exportRejectedBtn").addEventListener("click",()=>csvDownload(rejectedLeads,"lynx-do-not-contact.csv"));
   document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()}));
   $("clearBtn").addEventListener("click",()=>{leads=[];render();$("message").className="message"});
+  renderRejected();
   $("exportBtn").addEventListener("click",()=>{
     if(!leads.length){showMessage("Search for businesses before exporting.","error");return}
     const cols=["name","type","phone","address","websiteUri","googleMapsUri"];
