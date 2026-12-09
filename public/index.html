@@ -840,6 +840,8 @@
   $("crmResults").addEventListener("click",e=>{const btn=e.target.closest("button[data-action]");if(!btn)return;const id=btn.dataset.id;if(btn.dataset.action==="build-crm"){autoBuildDemo(id);return;}if(btn.dataset.action==="remove-crm"){const item=savedLeads.find(x=>String(x.id)===String(id));if(!item||!confirm("Remove "+item.name+" from your CRM?"))return;savedLeads=savedLeads.filter(x=>String(x.id)!==String(id));persistCRM();showMessage(item.name+" was removed from your CRM.","show");}});
   $("rejectedResults").addEventListener("click",e=>{const btn=e.target.closest('button[data-action="restore-rejected"]');if(btn)restoreRejected(btn.dataset.id);});
   $("exportRejectedBtn").addEventListener("click",()=>csvDownload(rejectedLeads,"lynx-do-not-contact.csv"));
+  $("exportCrmBtn").addEventListener("click",()=>{const rows=savedLeads.map(item=>({name:item.name||"",type:item.type||"",phone:item.phone||"",address:item.address||"",website:item.websiteUri||"",status:item.status||"",followUp:item.followUp||"",notes:item.notes||"",savedAt:item.savedAt||""}));csvDownload(rows,"lynx-crm-export.csv");});
+
   document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()}));
   $("clearBtn").addEventListener("click",()=>{leads=[];render();$("message").className="message"});
   renderRejected();
