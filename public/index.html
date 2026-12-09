@@ -376,7 +376,7 @@
     const esc=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     const slug=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"section";
     const industry=String(b.industry||"local business");
-    const displayIndustry=industry.replace(/[_-]+/g," ").replace(/\\b\\w/g,ch=>ch.toUpperCase());
+    const displayIndustry=industry.replace(/[_-]+/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
     const name=String(b.businessName||"Local Business");
     const kind=/auto|detail|car|mechanic|towing|tire|collision/i.test(industry)?"auto":/restaurant|food|cafe|bakery|pizza|grill|catering|hospitality/i.test(industry)?"food":/barber|salon|beauty|spa|nail|hair/i.test(industry)?"beauty":/landscap|lawn|roof|plumb|electric|hvac|contract|clean|home service/i.test(industry)?"home":/fitness|gym|training|yoga/i.test(industry)?"fitness":"general";
     const palette=String(b.palette||"").toLowerCase();
