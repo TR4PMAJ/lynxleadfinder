@@ -347,6 +347,44 @@
     if(!brief){brief=createDesignBrief(lead);designBriefs.unshift(brief);persistDesignBriefs();}
     renderDesignStudio(brief);$("designStudio").scrollIntoView({behavior:"smooth",block:"start"});
   }
+  async function autoBuildDemo(id){
+    const lead=leads.find(item=>String(item.id)===String(id));if(!lead)return;
+    activeDesignBriefId=String(id);
+    let b=designBriefs.find(item=>String(item.id)===String(id));
+    if(!b){b=createDesignBrief(lead);designBriefs.unshift(b);}
+    b.phone=lead.phone||b.phone||"";b.website=lead.websiteUri||b.website||"";
+    const panel=$("designStudio");panel.className="studio-panel show";panel.innerHTML='<div class="studio-head"><div><div class="section-kicker">AUTOMATED BUILD</div><h3>Building '+escapeHtml(b.businessName)+'</h3><p>Researching the official website, preparing the content and generating a client-ready concept.</p></div><span class="studio-status">Working…</span></div><div class="studio-note" id="autoBuildStatus">Checking official business information…</div>';
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
+    try{
+      if(b.website){
+        const response=await fetch("/api/research?url="+encodeURIComponent(b.website),{headers:{"accept":"application/json"}});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"Official website research failed.");
+        b.researchData=data;
+        const found=(data.services||[]).map(x=>x.name).filter(Boolean);
+        if(found.length)b.features=found.join(", ");
+        const notes=[];
+        if(found.length)notes.push("Services listed on official website: "+found.join("; "));
+        if((data.pricing||[]).length)notes.push("Structured prices: "+data.pricing.map(x=>[x.name,x.price].filter(Boolean).join(" — ")).join("; "));
+        if((data.pricingTextEvidence||[]).length)notes.push("Pricing text to review: "+data.pricingTextEvidence.map(x=>x.excerpt).join("; "));
+        if(data.hoursSnippet)notes.push("Hours snippet: "+data.hoursSnippet);
+        if(data.emails?.length)notes.push("Published email(s): "+data.emails.join(", "));
+        if(data.phones?.length)notes.push("Published phone(s): "+data.phones.join(", "));
+        b.researchNotes=notes.join("\\n")||"Official website reviewed, but no machine-readable service or pricing details were found. Confirm details with the business.";
+        if((data.pricing||[]).length&&!/pricing/i.test(b.pages))b.pages+=", Pricing";
+        if((data.services||[]).length)b.features=found.join(", ");
+        const status=panel.querySelector("#autoBuildStatus");if(status)status.textContent="Research complete. Generating the website concept…";
+      }else{b.researchNotes="No official website URL was listed for this business. This first demo uses conservative industry-based placeholders; confirm services and pricing with the owner.";}
+      b.status="Website generated";b.updatedAt=new Date().toISOString();buildWebsiteFromBrief(b);persistDesignBriefs();renderDesignStudio(b);
+      showMessage("Demo generated for "+b.businessName+". Review the preview and source links before showing the business.","show");
+    }catch(error){
+      b.researchError=error.message||"Research unavailable";
+      b.researchNotes="Automatic website research was unavailable: "+b.researchError+". This concept uses conservative placeholders; verify all details before sending it to the business.";
+      b.status="Website generated";b.updatedAt=new Date().toISOString();
+      try{buildWebsiteFromBrief(b);persistDesignBriefs();renderDesignStudio(b);showMessage("Demo generated, but official website research was unavailable. Verify all services and pricing before sharing.","show");}
+      catch(buildError){renderDesignStudio(b);showMessage("The demo could not be generated: "+(buildError.message||"Unknown error"),"error");}
+    }
+  }
+
   function renderDesignStudio(b){
     const panel=$("designStudio"),approved=b.status==="Approved for build"||b.status==="Website generated";panel.className="studio-panel show";
     panel.innerHTML='<div class="studio-head"><div><div class="section-kicker">03 / DESIGN DIRECTION</div><h3>Design brief · '+escapeHtml(b.businessName)+'</h3><p>Shape the concept and verify the facts before any website code is written.</p></div><span class="studio-status '+(approved?"approved":"")+'">'+(approved?"Approved for build":"Draft — needs review")+'</span></div>'+
@@ -521,7 +559,7 @@
     $("results").innerHTML=visible.length?visible.map(x=>{
       const saved=savedLeads.some(item=>item.id===x.id);
       const signal=!x.websiteUri?"High opportunity · no website":!x.audit?"Audit needed":x.audit.opportunity.score>=30?"High · improvements found":x.audit.opportunity.score>=15?"Medium · review suggested":"Low · few flags found";
-      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions"><button class="mini" type="button" data-action="design" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Redesign":"Design brief")+'</button>'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
+      return '<tr><td><span class="biz">'+escapeHtml(x.name)+'</span><span class="sub">'+escapeHtml(x.type||"")+'</span></td><td>'+(x.phone?'<a class="link" href="tel:'+escapeHtml(x.phone)+'">'+escapeHtml(x.phone)+'</a>':'<span class="sub">Not listed</span>')+'</td><td>'+escapeHtml(x.address||"Not listed")+'</td><td><span class="tag '+(x.websiteUri?"has":"")+'">'+(x.websiteUri?"Website listed":"No website listed")+'</span>'+(x.websiteUri?'<span class="sub"><a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.websiteUri)+'">Visit website ↗</a></span>':'')+'</td><td><span class="tag '+(!x.websiteUri||x.audit?.opportunity.score>=15?"":"has")+'">'+escapeHtml(signal)+'</span></td><td>'+(x.googleMapsUri?'<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(x.googleMapsUri)+'">Open Maps ↗</a>':'—')+'</td><td><div class="row-actions"><button class="mini" type="button" data-action="design" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Open design":"Design brief")+'</button><button class="mini saved" type="button" data-action="autobuild" data-id="'+escapeHtml(x.id)+'">'+(designBriefs.some(item=>String(item.id)===String(x.id)&&item.generatedHtml)?"Rebuild demo":"Build demo")+'</button>'+(x.websiteUri?'<button class="mini" type="button" data-action="audit" data-id="'+escapeHtml(x.id)+'">Audit</button>':'<span class="sub">No URL to audit</span>')+'<button class="mini '+(saved?"saved":"")+'" type="button" data-action="save" data-id="'+escapeHtml(x.id)+'">'+(saved?"Saved ✓":"Save to CRM")+'</button><button class="mini" type="button" data-action="reject" data-id="'+escapeHtml(x.id)+'">Mark No</button></div></td></tr>';
     }).join(""):'<tr><td colspan="6" class="empty">No businesses match this filter.</td></tr>';
   }
 
@@ -773,7 +811,7 @@
       btn.disabled=false;btn.textContent="Search leads ↗";
     }
   });
-  $("results").addEventListener("click",e=>{const btn=e.target.closest("button[data-action]");if(!btn)return;const id=btn.dataset.id;if(btn.dataset.action==="design")openDesignStudio(id);if(btn.dataset.action==="audit")runWebsiteAudit(id);if(btn.dataset.action==="save")saveLeadToCRM(id);if(btn.dataset.action==="reject"&&confirm("Mark "+(leads.find(x=>String(x.id)===String(id))?.name||"this business")+" as not interested? It will be hidden from future searches on this browser."))rejectLead(id);});
+  $("results").addEventListener("click",e=>{const btn=e.target.closest("button[data-action]");if(!btn)return;const id=btn.dataset.id;if(btn.dataset.action==="design")openDesignStudio(id);if(btn.dataset.action==="autobuild")autoBuildDemo(id);if(btn.dataset.action==="audit")runWebsiteAudit(id);if(btn.dataset.action==="save")saveLeadToCRM(id);if(btn.dataset.action==="reject"&&confirm("Mark "+(leads.find(x=>String(x.id)===String(id))?.name||"this business")+" as not interested? It will be hidden from future searches on this browser."))rejectLead(id);});
   $("rejectedResults").addEventListener("click",e=>{const btn=e.target.closest('button[data-action="restore-rejected"]');if(btn)restoreRejected(btn.dataset.id);});
   $("exportRejectedBtn").addEventListener("click",()=>csvDownload(rejectedLeads,"lynx-do-not-contact.csv"));
   document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()}));
