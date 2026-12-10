@@ -339,7 +339,7 @@
   }
   function createDesignBrief(lead){
     const p=designProfile(lead);
-    return{id:String(lead.id),businessName:lead.name||"",industry:p.industry,location:lead.address||"",website:lead.websiteUri||"",phone:lead.phone||"",email:"",style:p.style,palette:p.palette,audience:"Research needed — confirm the business's ideal customer",pages:p.pages,cta:p.cta,features:p.features,verifiedNotes:"Confirm services, service area, brand assets, hours, and preferred contact method with the business. Do not publish unverified claims or sample reviews.",researchNotes:"",status:"Draft",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+    return{id:String(lead.id),businessName:lead.name||"",industry:p.industry,location:lead.address||"",website:lead.websiteUri||"",mapsUrl:lead.googleMapsUri||"",phone:lead.phone||"",email:"",style:p.style,palette:p.palette,audience:"Research needed — confirm the business's ideal customer",pages:p.pages,cta:p.cta,features:p.features,verifiedNotes:"Confirm services, service area, brand assets, hours, and preferred contact method with the business. Do not publish unverified claims or sample reviews.",researchNotes:"",status:"Draft",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   }
   function openDesignStudio(id){
     const lead=leads.find(item=>String(item.id)===String(id))||savedLeads.find(item=>String(item.id)===String(id));if(!lead)return;
@@ -355,7 +355,7 @@
     if(!b){b=createDesignBrief(lead);designBriefs.unshift(b);}
     const isRebuild=Boolean(b.generatedHtml);
     if(isRebuild){b.layoutVariant=((Number(b.layoutVariant)||1)%4)+1;const looks=[["Bold, energetic, high-contrast","Black, white, electric blue"],["Distinctive, polished, editorial","Warm ivory, charcoal, deep red"],["Minimal, calm, highly legible","Clean white, slate, forest green"],["Trustworthy, clear, established","Navy, white, brass"]];const direction=looks[(Number(b.redesignCount)||0)%looks.length];b.style=direction[0];b.palette=direction[1];b.redesignCount=(Number(b.redesignCount)||0)+1;}
-    b.phone=lead.phone||b.phone||"";b.website=b.website||lead.websiteUri||"";
+    b.phone=lead.phone||b.phone||"";b.website=b.website||lead.websiteUri||"";b.mapsUrl=lead.googleMapsUri||b.mapsUrl||"";
     const panel=$("designStudio");panel.className="studio-panel show";panel.innerHTML='<div class="studio-head"><div><div class="section-kicker">AUTOMATED BUILD</div><h3>Building '+escapeHtml(b.businessName)+'</h3><p>Researching the official website, preparing the content and generating a client-ready concept.</p></div><span class="studio-status">Working…</span></div><div class="studio-note" id="autoBuildStatus">Checking official business information…</div>';
     panel.scrollIntoView({behavior:"smooth",block:"start"});
     try{
@@ -445,6 +445,8 @@
     const contactPhone=String(b.phone||b.researchData?.phones?.[0]||"").trim();
     const phoneHref=contactPhone.replace(/[^+\d]/g,"");
     const contactEmail=String(b.email||b.researchData?.emails?.[0]||"").trim();
+    const mapsUrl=/^https:\/\//i.test(String(b.mapsUrl||""))?String(b.mapsUrl):"";
+    const mapsAction=mapsUrl?'<a class="text-link" target="_blank" rel="noopener" href="'+esc(mapsUrl)+'">Get directions <span>↗</span></a>':"";
     const contactAction=phoneHref?'<a class="button" href="tel:'+esc(phoneHref)+'">Call '+esc(name)+' <span>↗</span></a>':contactEmail?'<a class="button" href="mailto:'+esc(contactEmail)+'">Email '+esc(name)+' <span>↗</span></a>':'<span class="button button-disabled">Contact details to be confirmed</span>';
     const contactDetails=phoneHref?'<p class="location"><a href="tel:'+esc(phoneHref)+'">'+esc(contactPhone)+'</a></p>':contactEmail?'<p class="location"><a href="mailto:'+esc(contactEmail)+'">'+esc(contactEmail)+'</a></p>':'';
     const photoSets={
@@ -492,6 +494,7 @@
       const id=slug(page);
       if(id==="home")return "";
       if(id==="contact")return '<section class="contact-section" id="contact"><div class="contact-image" style="background-image:url(\''+photo(photos[2],1400)+'\')"></div><div class="contact-content"><span class="eyebrow">GET IN TOUCH</span><h2>Let’s get you taken care of.</h2><p>Contact '+esc(name)+' to ask about services, availability and next steps.</p><p class="location">'+esc(b.location||"Location to be confirmed")+'</p>'+contactDetails+contactAction+'</div></section>';
+      if(/location|visit|find us|directions/i.test(page)&&kind==="food")return '<section class="food-location" id="'+id+'"><div class="food-location-copy"><span class="eyebrow">FIND US</span><h2>Make a visit of it.</h2><p>'+esc(b.location||"Location details to be confirmed with the business.")+'</p>'+mapsAction+contactAction+'</div><div class="food-location-image" style="background-image:url(\\''+photo(photos[2],1200)+'\\')"></div></section>';
       if(/menu/i.test(page)&&kind==="food")return '<section class="food-menu-section" id="'+id+'"><div class="food-menu-head"><span class="eyebrow">THE MENU</span><h2>Find your new favorite.</h2><p>Menu selections and pricing are included only when found on the business website. Ask about today&#39;s availability.</p></div><div class="food-menu-grid">'+cards+'</div>'+pricingMarkup+'</section>';
       if(/book|appointment/i.test(page)&&kind==="beauty")return '<section class="beauty-appointments" id="'+id+'"><div class="beauty-appointment-image" style="background-image:url(\''+photo(photos[2],1200)+'\')"></div><div class="beauty-appointment-copy"><span class="eyebrow">APPOINTMENTS</span><h2>Let&#39;s find a time for you.</h2><p>Contact the studio to ask about available appointments, service options and current pricing.</p>'+contactAction+'</div></section>';
       if(/program|coaching|class/i.test(page)&&kind==="fitness")return '<section class="fitness-programs" id="'+id+'"><div class="section-heading"><div><span class="eyebrow">TRAIN YOUR WAY</span><h2>Choose your focus.</h2></div><p>Ask about program details, coaching availability and membership options.</p></div><div class="fitness-program-grid">'+cards+'</div>'+pricingMarkup+'</section>';
