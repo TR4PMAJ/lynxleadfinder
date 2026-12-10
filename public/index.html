@@ -432,7 +432,7 @@
     const industry=String(b.industry||"local business");
     const displayIndustry=industry.replace(/[_-]+/g," ").replace(/\b\w/g,ch=>ch.toUpperCase());
     const name=String(b.businessName||"Local Business");
-    const kind=/auto|detail|car|mechanic|towing|tire|collision|atv|motorcycle|small engine/i.test(industry)?"auto":/restaurant|food|cafe|bakery|pizza|grill|diner|bistro|catering|hospitality|food truck/i.test(industry)?"food":/barber|salon|beauty|spa|nail|hair/i.test(industry)?"beauty":/landscap|lawn|roof|plumb|electric|hvac|contract|clean|home service|pest|tree service/i.test(industry)?"home":/fitness|gym|training|yoga|pilates|boxing|martial arts/i.test(industry)?"fitness":"general";
+    const kind=/auto|detail|car|mechanic|towing|tire|collision|atv|motorcycle|small engine/i.test(industry)?"auto":/restaurant|food|cafe|bakery|pizza|grill|diner|bistro|catering|hospitality|food truck/i.test(industry)?"food":/barber|salon|beauty|spa|nail|hair|personal care|appointments/i.test(industry)?"beauty":/landscap|lawn|roof|plumb|electric|hvac|contract|clean|home service|professional service|pest|tree service/i.test(industry)?"home":/fitness|gym|training|yoga|pilates|boxing|martial arts/i.test(industry)?"fitness":"general";
     const palette=String(b.palette||"").toLowerCase();
     const accent=palette.includes("blue")?"#4d8dff":palette.includes("red")?"#d94b45":palette.includes("green")?"#5a9d72":palette.includes("purple")?"#8a70d6":palette.includes("gold")||palette.includes("brass")||palette.includes("yellow")?"#d5ad43":palette.includes("orange")?"#d97836":kind==="food"?"#d66b42":kind==="beauty"?"#c68b9c":"#c6a15b";
     const light=palette.includes("cream")||palette.includes("white")||palette.includes("ivory")||kind==="beauty"||kind==="food";
