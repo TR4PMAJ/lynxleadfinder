@@ -1,0 +1,1 @@
+Lynx Command V1 build marker. The Cloudflare Pages project uses command/ as its root directory and public/ as its output directory. API routes live in functions/ and use the COMMAND_DB D1 binding.
