@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0b0c"><title>Lynx Command — Founder Console</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0b;--panel:#111416;--panel2:#171b1e;--line:#2a3033;--text:#f4f3ee;--muted:#929995;--yellow:#f4c430;--green:#91d4a0;--red:#ff9d9d;--blue:#9fc7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% -8%,rgba(244,196,48,.13),transparent 33%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--yellow);text-decoration:none}.app{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}aside{position:sticky;top:0;height:100vh;padding:24px 16px;border-right:1px solid var(--line);background:rgba(12,14,15,.94);display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:3px 8px 25px}.mark{width:39px;height:39px;border:1px solid #65551c;border-radius:12px;display:grid;place-items:center;color:var(--yellow);font-weight:950;font-size:20px;background:#19180f}.brand b{letter-spacing:.13em;font-size:14px}.brand small{display:block;color:#818985;font-size:9px;letter-spacing:.17em}.nav-label{padding:14px 10px 7px;color:#6f7773;font-size:9px;font-weight:850;letter-spacing:.17em;text-transform:uppercase}.nav button{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#aeb4af;text-align:left;font-size:12px;font-weight:700}.nav button.active{background:rgba(244,196,48,.1);border-color:#51451b;color:#f6d96f}.nav button:hover{background:#1a1e20;color:#fff}.nav .ico{width:19px;text-align:center;font-size:15px}.aside-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 8px 0;color:#7f8782;font-size:10px}.status-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px}main{min-width:0;padding:27px clamp(18px,3vw,42px) 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}.crumb{color:#838b86;font-size:10px;letter-spacing:.14em;text-transform:uppercase}.top-actions{display:flex;align-items:center;gap:9px}.pill{padding:7px 10px;border:1px solid var(--line);border-radius:99px;color:#aeb5af;font-size:10px}.btn{border:1px solid var(--line);border-radius:9px;background:#1b2022;color:#e8eae4;padding:9px 13px;font-size:11px;font-weight:800}.btn:hover{border-color:#766323}.btn.primary{background:var(--yellow);border-color:var(--yellow);color:#14130d}.btn.danger{border-color:#633b3b;color:#ffb3b3;background:#211516}.btn:disabled{opacity:.45;cursor:not-allowed}.page{display:none}.page.active{display:block}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:31px 0 23px}.eyebrow{color:var(--yellow);font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.heading h1{font-size:clamp(27px,4vw,40px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 7px}.heading p{margin:0;color:var(--muted);font-size:12px}.grid{display:grid;gap:13px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#15191b,#101314);padding:17px}.stat-label{color:#8e9791;font-size:9px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}.stat-value{font-size:30px;font-weight:850;letter-spacing:-.06em;margin-top:8px}.stat-foot{font-size:10px;color:#727b76;margin-top:4px}.accent{color:var(--yellow)}.two{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);margin-top:15px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.card-head h2{font-size:14px;margin:0;letter-spacing:-.02em}.muted{color:var(--muted)}.small{font-size:10px}.rows{display:grid;gap:9px}.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.055)}.row:last-child{border-bottom:0}.avatar{width:33px;height:33px;border-radius:9px;background:#24251c;border:1px solid #4b411c;color:var(--yellow);display:grid;place-items:center;font-weight:900}.row-main{min-width:0;flex:1}.row-main b{display:block;font-size:11px}.row-main small{display:block;color:#808983;font-size:10px;margin-top:2px}.tag{font-size:9px;font-weight:800;border:1px solid #51451b;color:#f4d66d;background:rgba(244,196,48,.08);padding:4px 7px;border-radius:99px;white-space:nowrap}.tag.green{border-color:#315b3b;color:#a9dfb3;background:rgba(61,129,76,.12)}.tag.red{border-color:#633b3b;color:#ffaaaa;background:rgba(150,45,45,.12)}.tag.gray{border-color:#394144;color:#aab2ad;background:#1b2022}.bar{height:6px;border-radius:99px;background:#252b2d;overflow:hidden}.bar span{display:block;height:100%;background:var(--yellow);border-radius:99px}.dept{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.dept-card{border:1px solid var(--line);border-radius:12px;background:#121618;padding:14px}.dept-top{display:flex;align-items:center;justify-content:space-between}.dept-icon{font-size:19px}.dept-card h3{font-size:12px;margin:10px 0 4px}.dept-card p{font-size:10px;color:#8e9791;min-height:32px;margin:0 0 12px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#101314}.table{width:100%;border-collapse:collapse;min-width:680px}.table th{text-align:left;color:#7e8882;background:#171b1d;font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:12px 13px}.table td{padding:12px 13px;border-top:1px solid #252b2d;font-size:11px;color:#daddd7;vertical-align:middle}.table td small{display:block;color:#7f8882;font-size:9px;margin-top:3px}.table select,.field input,.field select,.field textarea{background:#0d1011;color:#eee;border:1px solid #343b3e;border-radius:8px;padding:9px 10px;width:100%;font-size:11px;outline:none}.table select{max-width:150px;padding:7px}.field{display:grid;gap:6px}.field label{font-size:9px;color:#aeb6af;text-transform:uppercase;letter-spacing:.1em;font-weight:800}.field textarea{min-height:75px;resize:vertical}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:13px}.toolbar input{max-width:280px}.empty{padding:30px;text-align:center;color:#78817b;font-size:11px}.approval{border:1px solid #4d421c;background:linear-gradient(120deg,rgba(244,196,48,.07),#111416);border-radius:11px;padding:14px;display:flex;align-items:center;gap:14px}.approval-main{flex:1;min-width:0}.approval-main b{display:block;font-size:12px}.approval-main small{color:#9aa29b;font-size:10px}.approval-actions{display:flex;gap:7px}.notice{padding:12px 14px;border:1px solid #4c421d;background:rgba(244,196,48,.07);border-radius:10px;color:#e8d58b;font-size:11px;line-height:1.6;margin-bottom:14px}.notice.error{border-color:#633b3b;background:#211516;color:#ffb2b2}.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-backdrop.show{display:flex}.modal{width:min(540px,100%);max-height:90vh;overflow:auto;border:1px solid #444b4d;border-radius:15px;background:#131719;padding:20px;box-shadow:0 25px 90px #000}.modal h2{font-size:18px;margin:0 0 5px}.modal p{font-size:11px;color:#929b95;margin:0 0 16px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.mobile-menu{display:none}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.dept{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.app{grid-template-columns:1fr}aside{position:relative;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 10px}.nav{display:flex;overflow:auto;gap:5px}.nav-label,.aside-bottom{display:none}.nav button{width:auto;white-space:nowrap;padding:8px 10px}.nav button .ico{display:none}main{padding:16px 14px 35px}.heading{padding:24px 0 18px;align-items:flex-start;flex-direction:column}.top{padding-bottom:12px}.top-actions .pill{display:none}.dept{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.stats{gap:8px}.card{padding:13px}.stat-value{font-size:25px}.dept{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.approval{align-items:flex-start;flex-direction:column}.approval-actions{width:100%}.approval-actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="mark">L</div><div><b>LYNX COMMAND</b><small>FOUNDER CONTROL CENTER</small></div></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="overview"><span class="ico">◫</span>Overview</button>
+    <button data-page="leads"><span class="ico">⌕</span>Leads</button>
+    <button data-page="projects"><span class="ico">▣</span>Projects</button>
+    <button data-page="agents"><span class="ico">✳</span>AI departments</button>
+    <button data-page="approvals"><span class="ico">✓</span>Approvals <span id="approval-count" class="tag" style="margin-left:auto">0</span></button>
+    <button data-page="finance"><span class="ico">$</span>Finance</button>
+  </nav>
+  <div class="aside-bottom"><span class="status-dot"></span><span id="connection-label">Checking connection</span><br><br>Lynx & Co. Web Studio<br>Internal operations system · V1
+</div>
+</aside>
+<main>
+  <div class="top"><div><div class="crumb">LYNX & CO. / <span id="crumb">OVERVIEW</span></div></div><div class="top-actions"><span class="pill">Founder access</span><button class="btn" id="connect-btn">Connect system</button></div></div>
+  <div id="global-notice" class="notice" style="display:none;margin-top:15px"></div>
+
+  <section class="page active" id="page-overview">
+    <div class="heading"><div><div class="eyebrow">FOUNDER DASHBOARD</div><h1>Good morning. Let's build.</h1><p>Your company at a glance. Decisions stay with you; repeatable work moves through the system.</p></div><button class="btn primary" id="quick-lead">＋ Add a lead</button></div>
+    <div class="grid stats">
+      <div class="card"><div class="stat-label">Total leads</div><div class="stat-value" id="stat-leads">—</div><div class="stat-foot">In your pipeline</div></div>
+      <div class="card"><div class="stat-label">Active projects</div><div class="stat-value" id="stat-projects">—</div><div class="stat-foot">Currently in production</div></div>
+      <div class="card"><div class="stat-label">Pending approvals</div><div class="stat-value accent" id="stat-approvals">—</div><div class="stat-foot">Waiting for your decision</div></div>
+      <div class="card"><div class="stat-label">Open tasks</div><div class="stat-value" id="stat-tasks">—</div><div class="stat-foot">Across departments</div></div>
+    </div>
+    <div class="grid two">
+      <div class="card"><div class="card-head"><h2>Recent activity</h2><span class="small muted">Latest system events</span></div><div class="rows" id="activity"><div class="empty">Connect the database to load activity.</div></div></div>
+      <div class="card"><div class="card-head"><h2>AI department pulse</h2><span class="small muted">V1 readiness</span></div><div class="rows" id="pulse"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-leads">
+    <div class="heading"><div><div class="eyebrow">01 / CUSTOMER ACQUISITION</div><h1>Lead pipeline</h1><p>Import prospects from Lead Finder or add a business manually.</p></div><button class="btn primary" id="add-lead">＋ Add lead</button></div>
+    <div class="notice">Connect your Lead Finder export using <b>Import CSV</b>. The existing Lead Finder remains unchanged. AI qualification will be enabled after the secure AI connection is configured.</div>
+    <div class="toolbar"><input id="lead-search" placeholder="Search business, city, category…" class="field-input"><select id="lead-filter" class="btn"><option value="">All statuses</option><option>new</option><option>qualified</option><option>contacted</option><option>proposal</option><option>won</option><option>lost</option></select><button class="btn" id="import-btn">Import CSV</button><input type="file" id="csv-file" accept=".csv,text/csv" hidden></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Business</th><th>Location</th><th>Website</th><th>Score</th><th>Status</th><th>Action</th></tr></thead><tbody id="lead-rows"><tr><td colspan="6" class="empty">Connect to load leads.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="page" id="page-projects">
+    <div class="heading"><div><div class="eyebrow">02 / DELIVERY</div><h1>Projects</h1><p>Track active client work from kickoff through delivery.</p></div></div>
+    <div class="grid stats">
+      <div class="card"><div class="stat-label">Planning</div><div class="stat-value" id="p-planning">0</div></div>
+      <div class="card"><div class="stat-label">In progress</div><div class="stat-value" id="p-progress">0</div></div>
+      <div class="card"><div class="stat-label">QA review</div><div class="stat-value" id="p-qa">0</div></div>
+      <div class="card"><div class="stat-label">Delivered</div><div class="stat-value" id="p-done">0</div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="card-head"><h2>Project register</h2><span class="small muted">Client delivery tracker</span></div><div class="table-wrap"><table class="table"><thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Due date</th><th>Budget</th></tr></thead><tbody id="project-rows"><tr><td colspan="5" class="empty">No projects yet.</td></tr></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-agents">
+    <div class="heading"><div><div class="eyebrow">03 / AI WORKFORCE</div><h1>AI departments</h1><p>Each department has a defined responsibility, permission boundary, and approval policy.</p></div></div>
+    <div class="notice">These are registered department roles, not six autonomous agents running in the background yet. AI execution will be switched on only after model access and secure founder authentication are configured.</div>
+    <div class="dept" id="agent-cards"></div>
+  </section>
+
+  <section class="page" id="page-approvals">
+    <div class="heading"><div><div class="eyebrow">04 / FOUNDER AUTHORITY</div><h1>Approval center</h1><p>Important actions wait here until you authorize them.</p></div></div>
+    <div class="notice">No customer email, payment, refund, public deployment, or binding offer is sent automatically in V1.</div>
+    <div class="rows" id="approval-rows"><div class="empty">No pending approvals.</div></div>
+  </section>
+
+  <section class="page" id="page-finance">
+    <div class="heading"><div><div class="eyebrow">05 / FINANCIAL OVERSIGHT</div><h1>Finance</h1><p>Track money collected, invoices outstanding, and project economics.</p></div></div>
+    <div class="notice">Financial data is currently a register, not a payment processor. No payment credentials are stored in Lynx Command.</div>
+    <div class="grid stats">
+      <div class="card"><div class="stat-label">Collected</div><div class="stat-value" id="f-collected">$0</div></div>
+      <div class="card"><div class="stat-label">Outstanding</div><div class="stat-value" id="f-outstanding">$0</div></div>
+      <div class="card"><div class="stat-label">Recorded expenses</div><div class="stat-value" id="f-expenses">$0</div></div>
+      <div class="card"><div class="stat-label">Recorded balance</div><div class="stat-value accent" id="f-balance">$0</div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="card-head"><h2>Payment register</h2><span class="small muted">Manual records until processor integration</span></div><div class="empty">No payment records yet. Payment provider integration is a later release.</div></div>
+  </section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="key-modal"><div class="modal"><h2>Connect Lynx Command</h2><p>Enter the founder API key configured as the Cloudflare Pages secret named <b>COMMAND_ADMIN_KEY</b>. The key is held in this browser tab only.</p><div class="field"><label for="admin-key">Founder API key</label><input id="admin-key" type="password" autocomplete="off" placeholder="Paste your private key"></div><div class="modal-actions"><button class="btn" id="cancel-key">Cancel</button><button class="btn primary" id="save-key">Connect</button></div></div></div>
+
+<div class="modal-backdrop" id="lead-modal"><div class="modal"><h2>Add a prospect</h2><p>Create a lead record in your Lynx Command database.</p><form id="lead-form"><div class="form-grid"><div class="field"><label>Business name *</label><input name="business_name" required></div><div class="field"><label>Category</label><input name="category" placeholder="Auto detailing"></div><div class="field"><label>City</label><input name="city"></div><div class="field"><label>State</label><input name="state" value="PA"></div><div class="field"><label>Website</label><input name="website" type="url" placeholder="https://"></div><div class="field"><label>Phone</label><input name="phone"></div><div class="field full"><label>Notes</label><textarea name="notes"></textarea></div></div><div class="modal-actions"><button type="button" class="btn" id="cancel-lead">Cancel</button><button class="btn primary" type="submit">Save lead</button></div></form></div></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const state={key:sessionStorage.getItem("lynx_command_key")||"",data:null,leads:[],agents:[],projects:[],approvals:[],tasks:[]};
+const agentDefs=[
+{id:"research",name:"Research Agent",icon:"⌕",desc:"Finds, researches, and qualifies businesses that may need a better website.",permission:"Automatic research; no outreach"},
+{id:"sales",name:"Sales Agent",icon:"↗",desc:"Prepares personalized outreach, proposals, and follow-up drafts.",permission:"Founder approval to send"},
+{id:"design",name:"Design Agent",icon:"✳",desc:"Turns verified business information into a tailored website direction.",permission:"Founder approval before production"},
+{id:"development",name:"Development Agent",icon:"⌘",desc:"Builds responsive client websites from approved briefs and design systems.",permission:"Founder approval before publishing"},
+{id:"qa",name:"Quality Assurance",icon:"✓",desc:"Checks mobile layouts, navigation, links, forms, accessibility, and content.",permission:"Automated checks; human final review"},
+{id:"finance",name:"Finance Agent",icon:"$",desc:"Summarizes invoices, expenses, project costs, and business performance.",permission:"Read-only financial reporting"}
+];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function id(){return "lc_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function notice(msg,error){const el=$("#global-notice");el.textContent=msg;el.className="notice"+(error?" error":"");el.style.display="block";}
+function hideNotice(){$("#global-notice").style.display="none";}
+async function api(path,opts){if(!state.key)throw new Error("Founder API key is not connected.");const r=await fetch(path,Object.assign({headers:{"Authorization":"Bearer "+state.key,"Content-Type":"application/json"}},opts||{}));const d=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(d.error||("Request failed ("+r.status+")"));return d;}
+function money(c){return "$"+(Number(c||0)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function setPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+name));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===name));$("#crumb").textContent=name.replace("-"," ").toUpperCase();}
+function renderAgents(){const el=$("#agent-cards");el.innerHTML=agentDefs.map(a=>'<div class="dept-card"><div class="dept-top"><span class="dept-icon">'+a.icon+'</span><span class="tag gray">PLANNED</span></div><h3>'+esc(a.name)+'</h3><p>'+esc(a.desc)+'</p><div class="small muted">'+esc(a.permission)+'</div></div>').join("");$("#pulse").innerHTML=agentDefs.map(a=>'<div class="row"><div class="avatar">'+a.icon+'</div><div class="row-main"><b>'+esc(a.name)+'</b><small>'+esc(a.permission)+'</small></div><span class="tag gray">Planned</span></div>').join("");}
+function render(){const d=state.data||{};$("#stat-leads").textContent=d.leads_count==null?"—":d.leads_count;$("#stat-projects").textContent=d.active_projects==null?"—":d.active_projects;$("#stat-approvals").textContent=d.pending_approvals==null?"—":d.pending_approvals;$("#stat-tasks").textContent=d.open_tasks==null?"—":d.open_tasks;$("#approval-count").textContent=d.pending_approvals||0;
+$("#lead-rows").innerHTML=state.leads.length?state.leads.map(l=>'<tr><td><b>'+esc(l.business_name)+'</b><small>'+esc(l.category||"")+'</small></td><td>'+esc([l.city,l.state].filter(Boolean).join(", ")||"—")+'</td><td>'+(l.website?'<a href="'+esc(l.website)+'" target="_blank" rel="noopener">Open website ↗</a>':"—")+'</td><td>'+esc(l.score||0)+'</td><td><select data-lead="'+esc(l.id)+'" class="lead-status">'+["new","qualified","contacted","proposal","won","lost"].map(s=>'<option '+(l.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></td><td><button class="btn" data-view-lead="'+esc(l.id)+'">Details</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No leads yet. Add a lead or import your Lead Finder CSV.</td></tr>';
+$("#project-rows").innerHTML=state.projects.length?state.projects.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.client_name||"—")+'</td><td><span class="tag gray">'+esc(p.status)+'</span></td><td>'+esc(p.due_date||"—")+'</td><td>'+money(p.budget_cents)+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">No projects have been created yet.</td></tr>';
+$("#approval-rows").innerHTML=state.approvals.length?state.approvals.map(a=>'<div class="approval"><div class="avatar">!</div><div class="approval-main"><b>'+esc(a.title)+'</b><small>'+esc(a.action_type)+' · '+esc(a.details||"No additional details")+'</small></div><span class="tag">'+esc(a.status)+'</span>'+(a.status==="pending"?'<div class="approval-actions"><button class="btn primary" data-approval="'+esc(a.id)+'" data-decision="approved">Approve</button><button class="btn danger" data-approval="'+esc(a.id)+'" data-decision="rejected">Reject</button></div>':"")+'</div>').join(""):'<div class="empty">No approval requests yet.</div>';
+const activities=(d.activity||[]);$("#activity").innerHTML=activities.length?activities.map(x=>'<div class="row"><div class="avatar">·</div><div class="row-main"><b>'+esc(x.action)+'</b><small>'+esc(x.actor)+' · '+esc(x.created_at)+'</small></div></div>').join(""):'<div class="empty">No activity recorded yet.</div>';
+$("#p-planning").textContent=state.projects.filter(x=>x.status==="planning").length;$("#p-progress").textContent=state.projects.filter(x=>x.status==="in_progress").length;$("#p-qa").textContent=state.projects.filter(x=>x.status==="qa").length;$("#p-done").textContent=state.projects.filter(x=>x.status==="delivered").length;
+const finance=d.finance||{};$("#f-collected").textContent=money(finance.collected_cents);$("#f-outstanding").textContent=money(finance.outstanding_cents);$("#f-expenses").textContent=money(finance.expenses_cents);$("#f-balance").textContent=money((finance.collected_cents||0)-(finance.expenses_cents||0));
+}
+async function refresh(){if(!state.key){$("#connection-label").textContent="Not connected";notice("Lynx Command is deployed, but the private database is locked until COMMAND_ADMIN_KEY is configured in Cloudflare Pages → lynx-command → Settings → Variables and Secrets. Add it as an encrypted secret, then select Connect system.",false);render();return;}
+try{const [d,l,p,a]=await Promise.all([api("/api/dashboard"),api("/api/leads"),api("/api/projects"),api("/api/approvals")]);state.data=d;state.leads=l.leads||[];state.projects=p.projects||[];state.approvals=a.approvals||[];$("#connection-label").textContent="Database connected";hideNotice();render();}catch(e){$("#connection-label").textContent="Connection needs attention";notice(e.message+" If this is your first connection, confirm the Cloudflare secret is set for Production and Preview.",true);}}
+function openKey(){$("#key-modal").classList.add("show");$("#admin-key").value=state.key;}
+function openLead(){$("#lead-modal").classList.add("show");}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)setPage(b.dataset.page);});
+$("#connect-btn").onclick=openKey;$("#cancel-key").onclick=()=>$("#key-modal").classList.remove("show");
+$("#save-key").onclick=async()=>{state.key=$("#admin-key").value.trim();sessionStorage.setItem("lynx_command_key",state.key);$("#key-modal").classList.remove("show");await refresh();};
+$("#quick-lead").onclick=openLead;$("#add-lead").onclick=openLead;$("#cancel-lead").onclick=()=>$("#lead-modal").classList.remove("show");
+$("#lead-form").onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target).entries());try{await api("/api/leads",{method:"POST",body:JSON.stringify(o)});e.target.reset();$("#lead-modal").classList.remove("show");await refresh();setPage("leads");}catch(err){notice(err.message,true);}};
+$("#lead-rows").addEventListener("change",async e=>{if(e.target.matches(".lead-status")){try{await api("/api/leads",{method:"PATCH",body:JSON.stringify({id:e.target.dataset.lead,status:e.target.value})});await refresh();}catch(err){notice(err.message,true);}}});
+$("#lead-rows").addEventListener("click",e=>{const b=e.target.closest("[data-view-lead]");if(!b)return;const l=state.leads.find(x=>x.id===b.dataset.viewLead);if(l)alert([l.business_name,l.website||"",l.phone||"",l.notes||""].filter(Boolean).join("\n"));});
+$("#approval-rows").addEventListener("click",async e=>{const b=e.target.closest("[data-approval]");if(!b)return;try{await api("/api/approvals",{method:"PATCH",body:JSON.stringify({id:b.dataset.approval,status:b.dataset.decision})});await refresh();}catch(err){notice(err.message,true);}});
+$("#import-btn").onclick=()=>$("#csv-file").click();
+function parseCSV(text){const rows=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){row.push(cell);cell="";}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}else cell+=c;}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows;}
+$("#csv-file").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const rows=parseCSV(await file.text());const headers=rows.shift().map(x=>x.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_"));const pick=(o,keys)=>{for(const k of keys){const i=headers.indexOf(k);if(i>=0&&o[i])return o[i].trim();}return "";};const leads=rows.map(o=>({business_name:pick(o,["business_name","business","name","company"]),category:pick(o,["category","industry","type"]),city:pick(o,["city","location"]),state:pick(o,["state"]),website:pick(o,["website","website_url","url"]),phone:pick(o,["phone","telephone"]),email:pick(o,["email"]),score:Number(pick(o,["score","opportunity_score"])||0)})).filter(x=>x.business_name);if(!leads.length)throw new Error("No business names found. Export the CSV from Lead Finder and try again.");await api("/api/leads",{method:"POST",body:JSON.stringify({leads:leads})});notice("Imported "+leads.length+" prospects successfully.");await refresh();setPage("leads");}catch(err){notice(err.message,true);}finally{e.target.value="";}};
+$("#lead-search").oninput=filterLeads;$("#lead-filter").onchange=filterLeads;
+function filterLeads(){const term=$("#lead-search").value.toLowerCase(),status=$("#lead-filter").value;const filtered=state.leads.filter(l=>(!status||l.status===status)&&[l.business_name,l.city,l.category,l.state].join(" ").toLowerCase().includes(term));const old=state.leads;state.leads=filtered;render();state.leads=old;}
+renderAgents();refresh();
+})();
+</script>
+</body></html>
